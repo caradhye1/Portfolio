@@ -7,7 +7,7 @@ import { EditableText } from '../admin/EditableText.jsx';
 import { EditableImage } from '../admin/EditableImage.jsx';
 import { useAdmin } from '../admin/AdminContext.jsx';
 
-const PROTECTED_SLUGS = { 'dte-insight': 'Pulsar8099' };
+const PROTECTED_SLUGS = { 'dte-insight': 'Chin-May1' };
 const isUnlocked = (slug) => { try { return sessionStorage.getItem(`unlocked_${slug}`) === 'true'; } catch { return false; } };
 
 const FALLBACK_PROJECTS = [

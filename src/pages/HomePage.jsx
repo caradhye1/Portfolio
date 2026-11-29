@@ -23,6 +23,23 @@ export default function HomePage() {
     }
   }, [location.state]);
 
+  // Full page loads of /#projects (e.g. the back link on the standalone Yonder case study).
+  // Content loads async, so keep the section in view while the layout settles, until the user scrolls.
+  useEffect(() => {
+    if (location.hash !== '#projects') return undefined;
+    const go = () => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
+    const ro = new ResizeObserver(go);
+    const stop = () => {
+      ro.disconnect();
+      ['wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stop));
+    };
+    ro.observe(document.body);
+    ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stop, { passive: true }));
+    const timer = setTimeout(stop, 4000);
+    go();
+    return () => { clearTimeout(timer); stop(); };
+  }, [location.hash]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {

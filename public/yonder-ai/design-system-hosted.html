@@ -26,6 +26,26 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
 .docs__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); width: 100%; margin-top: var(--space-4); }
 .docs__stats div { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
 .docs__stats dd { order: -1; font-size: var(--font-size-display); line-height: var(--line-height-display); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.backlink { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; min-height: var(--size-control-sm); padding: var(--space-0) var(--space-3) var(--space-0) var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: var(--line-height-small); font-weight: var(--font-weight-medium); text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.backlink:hover { background: var(--color-surface-muted); color: var(--color-text-primary); }
+.backlink:active { background: var(--color-action-surface-hover); }
+.docs__main > .backlink { margin-bottom: calc(var(--space-11) * -1 + var(--space-5)); }
+.brand { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-10); border-radius: var(--radius-xl); background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-subtle); box-shadow: var(--shadow-md); }
+.brand__traits { display: flex; flex-wrap: wrap; column-gap: var(--space-5); row-gap: var(--space-2); }
+.brand__traits span:nth-child(even) { color: var(--color-text-link); }
+.brand__lead { max-width: var(--size-content); }
+.brand__note { max-width: var(--size-content); padding-top: var(--space-5); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+.balance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.balance > div { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-subtle); }
+.balance > div:first-child { background: var(--color-surface-app); border-color: transparent; }
+.balance > div:first-child .text-small { color: var(--color-text-on-app-secondary); }
+.balance ul, .trait__copy ul { display: flex; flex-direction: column; gap: var(--space-2); padding-left: var(--space-6); list-style: disc; }
+.balance li::marker, .trait__copy li::marker { color: var(--color-text-link); }
+.trait { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-7); align-items: center; padding: var(--space-7) var(--space-0); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+.trait__copy { display: flex; flex-direction: column; gap: var(--space-3); }
+.trait__num { color: var(--color-text-link); }
+.trait .demo { justify-content: center; }
+.trait__float { padding: var(--space-5) var(--space-6); border-radius: var(--radius-xl); background: var(--color-surface-raised); box-shadow: var(--shadow-lg); }
 .part { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-6); border-top: var(--border-width-thick) solid var(--color-selected); }
 .section { display: flex; flex-direction: column; gap: var(--space-6); }
 .section > p { max-width: var(--size-content); }
@@ -128,7 +148,9 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
   .docs__main { padding: var(--space-7) var(--space-5); }
   .docs__hero { padding: var(--space-7); }
   .docs__stats, .grid--two, .dodont { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rule-list, .specimen { grid-template-columns: minmax(0, 1fr); }
+  .rule-list, .specimen, .trait, .balance { grid-template-columns: minmax(0, 1fr); }
+  .brand { padding: var(--space-7); }
+  .docs__main > .backlink { margin-bottom: calc(var(--space-11) * -1 + var(--space-4)); }
 }
 @media (max-width: 600px) {
   .docs__stats, .grid--two, .dodont { grid-template-columns: minmax(0, 1fr); }
@@ -180,9 +202,9 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
 
 <div class="docs">
   <nav class="docs__nav" aria-label="Design system sections">
-    <a class="wordmark" href="#overview"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder</a>
+    <a class="wordmark" href="#brand"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder</a>
     <div class="docs__group"><span class="text-overline">Start</span>
-      <a class="docs__link" href="#overview">Overview</a><a class="docs__link" href="#principles">Principles</a></div>
+      <a class="docs__link" href="#brand">Brand personality</a><a class="docs__link" href="#brand-system">Personality to system</a><a class="docs__link" href="#overview">Overview</a><a class="docs__link" href="#principles">Principles</a></div>
     <div class="docs__group"><span class="text-overline">Foundations</span>
       <a class="docs__link" href="#color">Colour</a><a class="docs__link" href="#contrast">Contrast</a><a class="docs__link" href="#type">Typography</a><a class="docs__link" href="#space">Spacing and radius</a><a class="docs__link" href="#layout">Layout and app shell</a><a class="docs__link" href="#elevation">Elevation</a><a class="docs__link" href="#motion">Motion</a></div>
     <div class="docs__group"><span class="text-overline">Iconography</span>
@@ -200,9 +222,92 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
   </nav>
 
   <main class="docs__main">
+    <a class="backlink" href="/case-study/yonder-ai"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back to the case study</a>
+
+    <section class="brand" id="brand" aria-labelledby="brand-title">
+      <span class="text-overline">Brand personality</span>
+      <h1 class="text-hero brand__traits" id="brand-title"><span>Intelligent.</span><span>Young.</span><span>Fun.</span><span>Tech-forward.</span><span>Disruptor.</span></h1>
+      <p class="text-lead brand__lead">Yonder AI reads social media so brand teams don’t have to. A lot of what it surfaces is dark and politically charged: conspiracy factions, boycotts, culture-war fights. We chose these five qualities so the product would never feel as heavy as its subject. It had to stay light to use, while the analysis stayed accurate and the technology underneath stayed advanced.</p>
+      <p class="text-body brand__note">I led the workshops and exercises inside the company that set this brand image. Everything on this page, from the colour palette to how fast a button moves, traces back to those five words.</p>
+    </section>
+
+    <section class="section" id="brand-system">
+      <h2 class="text-h1">From personality to system</h2>
+      <p class="text-body">The brand is a balance between two jobs. The shell is light, so a daily read of difficult content does not feel like a chore. The core is precise, so a brand team can trust what it is told. Each choice in the system sits on one side of that line.</p>
+      <div class="balance">
+        <div><h3 class="text-h3">Light: how it feels</h3><ul class="text-small"><li>A soft blush-to-lilac gradient behind every screen</li><li>Rounded cards, pill chips and generous white space</li><li>Quick motion that answers every click</li><li>Plain, direct copy with no jargon</li></ul></div>
+        <div><h3 class="text-h3">Accurate: what it says</h3><ul class="text-small"><li>Red, amber and blue are reserved for impact, so alarm shows up only when the data earns it</li><li>Impact always carries a level glyph and a word, never colour alone</li><li>Every text colour pair is measured against WCAG AA</li><li>Chart colours keep a fixed order, so a faction never changes colour</li></ul></div>
+      </div>
+
+      <div class="trait">
+        <div class="trait__copy">
+          <p class="text-overline trait__num">01 · Intelligent</p>
+          <h3 class="text-h2">Calm, so the analysis is what you notice</h3>
+          <ul class="text-small">
+            <li><strong>Purple acts, ink selects.</strong> One brand colour marks the next action. Selection uses near-black, so a dense filter bar never competes with it.</li>
+            <li><strong>Colour as signal.</strong> Impact hues appear only on impact. When red shows up, it means something.</li>
+            <li><strong>Hierarchy through type.</strong> One family, Heebo, with weight and size doing the work instead of decoration.</li>
+          </ul>
+        </div>
+        <div class="demo"><span class="badge badge--impact-high"><span class="level level--3" aria-hidden="true"><i></i><i></i><i></i></span>High impact</span><span class="badge badge--impact-moderate"><span class="level level--2" aria-hidden="true"><i></i><i></i><i></i></span>Moderate impact</span><span class="badge badge--impact-low"><span class="level level--1" aria-hidden="true"><i></i><i></i><i></i></span>Low impact</span></div>
+      </div>
+
+      <div class="trait">
+        <div class="trait__copy">
+          <p class="text-overline trait__num">02 · Young</p>
+          <h3 class="text-h2">Soft surfaces for hard topics</h3>
+          <ul class="text-small">
+            <li><strong>A warm app gradient.</strong> <code>--color-surface-app</code> runs blush to orchid to lilac. It replaces the grey canvas most analytics tools sit on.</li>
+            <li><strong>Rounded geometry.</strong> Radii run from 4px on small controls to 16px on hero panels, and chips are full pills.</li>
+            <li><strong>Neutrals tinted violet.</strong> Even the greys carry a little brand, so nothing reads as cold or clinical.</li>
+          </ul>
+        </div>
+        <div class="demo demo--app"><div class="trait__float"><p class="text-h3">Cards sit on the gradient</p><p class="text-small">White surfaces, 16px radius</p></div></div>
+      </div>
+
+      <div class="trait">
+        <div class="trait__copy">
+          <p class="text-overline trait__num">03 · Fun</p>
+          <h3 class="text-h2">A product that responds</h3>
+          <ul class="text-small">
+            <li><strong>A glowing primary.</strong> The primary button carries <code>--shadow-action</code>, a soft purple glow instead of a flat fill.</li>
+            <li><strong>Fast motion.</strong> 120ms for hover and press, 180ms for state changes, on one shared easing curve. Fast enough to feel playful without slowing anyone down.</li>
+            <li><strong>Small rewards.</strong> Stars, undo toasts and instant filters make curating a digest feel quick instead of clerical.</li>
+          </ul>
+        </div>
+        <div class="demo"><button class="btn btn--primary" type="button">Curate digest</button><button class="chip" type="button" aria-pressed="true">Rising</button><button class="chip" type="button" aria-pressed="false">Falling</button></div>
+      </div>
+
+      <div class="trait">
+        <div class="trait__copy">
+          <p class="text-overline trait__num">04 · Tech-forward</p>
+          <h3 class="text-h2">Built like the technology behind it</h3>
+          <ul class="text-small">
+            <li><strong>Tokens in three tiers.</strong> Primitives, semantic roles and components. One stylesheet drives the prototype, the case study and this page.</li>
+            <li><strong>Live, measured quality.</strong> Contrast on this page is computed in your browser from the shipped tokens, not quoted from a spreadsheet.</li>
+            <li><strong>Purple-tinted depth.</strong> Every shadow uses a deep violet, not grey, so elevation feels part of the brand.</li>
+          </ul>
+        </div>
+        <div class="demo demo--column"><div class="card"><p class="text-h3">Shadow, tinted violet</p><p class="text-small"><code>--shadow-sm</code> on every card</p></div></div>
+      </div>
+
+      <div class="trait">
+        <div class="trait__copy">
+          <p class="text-overline trait__num">05 · Disruptor</p>
+          <h3 class="text-h2">Not another blue dashboard</h3>
+          <ul class="text-small">
+            <li><strong>Purple as the lead.</strong> Social listening and analytics tools tend to default to corporate blue. Yonder leads with <code>--purple-600</code> and keeps blue for low impact only.</li>
+            <li><strong>Answers before charts.</strong> Screens open on who, whether to care, why and what to do. The charts come second, as evidence.</li>
+            <li><strong>A wordmark in lower case.</strong> “yonder” is set in regular weight, a quieter mark than the usual bold logotype.</li>
+          </ul>
+        </div>
+        <div class="demo"><a class="wordmark" href="#brand"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder</a></div>
+      </div>
+    </section>
+
     <section class="docs__hero" id="overview">
       <span class="badge badge--ink">Design system</span>
-      <h1 class="text-display">Yonder AI Design System</h1>
+      <h2 class="text-display">Yonder AI Design System</h2>
       <p class="text-lead">The system behind Yonder AI, a social intelligence product that tells brand analysts who is driving a narrative, whether to care, why it is happening and what to do. One stylesheet holds every token and component on this page, and every example here is live.</p>
       <div class="cluster"><a class="btn btn--primary" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Open the interactive prototype<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a><a class="btn btn--secondary" href="#color">Browse foundations</a></div>
       <dl class="docs__stats">

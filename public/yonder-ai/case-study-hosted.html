@@ -760,6 +760,10 @@ html { scroll-behavior: smooth; }
 .cs-wrap { max-width: var(--size-page); margin: var(--space-0) auto; padding-left: var(--space-7); padding-right: var(--space-7); }
 
 /* Top bar with reading progress */
+.backlink { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-sm); padding: var(--space-0) var(--space-3) var(--space-0) var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: var(--line-height-small); font-weight: var(--font-weight-medium); text-decoration: none; white-space: nowrap; align-self: flex-start; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.backlink:hover { background: var(--color-surface-muted); color: var(--color-text-primary); }
+.backlink:active { background: var(--neutral-200); color: var(--color-text-primary); }
+.cs-bar__inner .backlink { align-self: center; margin-left: calc(var(--space-2) * -1); }
 .cs-bar { position: sticky; top: 0; z-index: var(--layer-sticky); background: var(--color-surface-raised); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
 .cs-bar__inner { display: flex; align-items: center; gap: var(--space-5); min-height: var(--size-topbar); }
 .cs-bar__nav { display: flex; gap: var(--space-1); margin-left: auto; }
@@ -909,6 +913,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 }
 @media (max-width: 640px) {
   .cs-wrap { padding-left: var(--space-5); padding-right: var(--space-5); }
+  .cs-bar__inner > .badge, .cs-bar .backlink__label { display: none; }
+  .cs-bar .backlink { justify-content: center; min-width: var(--size-control-sm); padding: var(--space-0); }
   .cs-hero { padding-top: var(--space-9); padding-bottom: var(--space-8); gap: var(--space-8); }
   .chapter { padding: var(--space-10) var(--space-0); }
   .process, .launch__try { grid-template-columns: minmax(0, 1fr); }
@@ -920,6 +926,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></symbol>
   <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
   <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></symbol>
@@ -942,6 +949,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 
 <header class="cs-bar">
   <div class="cs-wrap cs-bar__inner">
+    <a class="backlink" href="/#projects" aria-label="Back to case studies"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg><span class="backlink__label">Case studies</span></a>
     <a class="wordmark" href="#top" aria-label="Yonder AI case study, back to top"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder</a>
     <span class="badge badge--outline">Case study</span>
     <nav class="cs-bar__nav" aria-label="Chapters">
@@ -1262,6 +1270,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <div class="cs-wrap stack">
     <p class="text-small"><strong>About this page.</strong> Every product visual on this page is built from live components of the Yonder AI design system. Data in the demos is illustrative sample data.</p>
     <div class="cluster"><a class="link" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Interactive prototype<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">Design system<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="#top">Back to top</a></div>
+    <a class="backlink" href="/#projects"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back to Case Studies</a>
   </div>
 </footer>
 </main>

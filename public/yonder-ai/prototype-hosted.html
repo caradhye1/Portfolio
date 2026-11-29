@@ -858,6 +858,9 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
 .faction-list span.text-small { color: var(--color-text-primary); }
 .add-anchor { position: relative; }
 .add-anchor .popover { left: 0; bottom: calc(100% + var(--space-3)); transform-origin: bottom left; }
+.backlink { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-sm); padding: var(--space-0) var(--space-3) var(--space-0) var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-on-app-secondary); font-size: var(--font-size-small); line-height: var(--line-height-small); font-weight: var(--font-weight-medium); text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.backlink:hover { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.backlink:active { background: var(--color-action-surface-hover); color: var(--color-text-primary); }
 </style>
 </head>
 <body>
@@ -909,6 +912,7 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
       <svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder
     </a>
     <div class="topbar__actions">
+      <a class="backlink" href="/case-study/yonder-ai"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back to the case study</a>
       <button class="btn btn--secondary btn--sm" data-action="feedback" data-key="feedback">Submit feedback</button>
       <button class="icon-btn icon-btn--raised icon-btn--sm" data-action="signout" aria-label="Sign out" data-tooltip="Sign out" data-tooltip-side="left">
         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-logout"/></svg>

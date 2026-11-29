@@ -6,6 +6,7 @@ import { useAdminContent } from '../admin/useAdminContent.js';
 import { EditableText } from '../admin/EditableText.jsx';
 import { EditableImage } from '../admin/EditableImage.jsx';
 import { useAdmin } from '../admin/AdminContext.jsx';
+import CaseStudyStory from '../components/CaseStudyStory.jsx';
 
 // Render one paragraph or an array of paragraphs. Accepts string | string[].
 function renderParagraphs(text, className = 'cs-row-body') {
@@ -262,6 +263,11 @@ export default function CaseStudyPage() {
         </div>
       </section>
     );
+  }
+
+  // ── Story layout (Upwork Browse): rationale-led chapters with small interactions ──
+  if (study.layout === 'story' && study.story) {
+    return <CaseStudyStory study={study} onBack={goToProjects} nextProject={nextProject} />;
   }
 
   // ── Full-width layout (Yonder AI, Right Reach, DTE Insight) ──────────────

@@ -639,7 +639,336 @@
         "height": 1020,
         "caption": "Explore the interactive prototype"
       }
-    ]
+    ],
+    "layout": "story",
+    "story": {
+      "eyebrow": "Upwork · Universal Browse",
+      "lede": "Clients came to Upwork with one question: does Upwork have what I need? This case study is about the reasoning behind every part of the answer, from how clients find talent to what a single freelancer card shows.",
+      "meta": [
+        {
+          "label": "Role",
+          "value": "Lead Designer / Manager"
+        },
+        {
+          "label": "Team",
+          "value": "2 Sr Designers, Product Manager, Data Scientist, UX Researcher"
+        },
+        {
+          "label": "Team charter",
+          "value": "Discovery Team"
+        }
+      ],
+      "prototypeUrl": "https://www.figma.com/proto/21fgHYeJ1jUNVN438EM8CX/UniBrowse-Full?node-id=290-80196&starting-point-node-id=290%3A80196&scaling=scale-down-width&content-scaling=fixed",
+      "prototypeLabel": "Open the full prototype",
+      "approach": {
+        "eyebrow": "01 · Approach",
+        "title": "Rationale first, screens second",
+        "quote": "I advocated for, and practiced, a strong rationale-based approach to design: be clear about what your goals are and how you plan on achieving them. If you are wrong, you can at least understand why, and build knowledge.",
+        "source": "My approach as Lead Designer / Manager, rooted in a background in scientific thinking and experimentation",
+        "chain": [
+          {
+            "label": "Vision",
+            "title": "Universal Browse",
+            "text": "Empower clients to find the right fit for their needs by exposing available solutions across categories."
+          },
+          {
+            "label": "Focus question",
+            "title": "“Does Upwork have what I need?”",
+            "text": "Every section of every browse page had to help a client answer this, quickly and without help."
+          },
+          {
+            "label": "Principles",
+            "list": [
+              "Self-navigable path",
+              "Encourage exploration",
+              "Use familiar patterns, like e-commerce",
+              "Promote top talent"
+            ]
+          }
+        ],
+        "modesTitle": "Three ways a client finds talent",
+        "modesIntro": "I proposed that we think about findability as three modes, each relying on a different kind of thinking. Pick one to see what it asks of design.",
+        "ownedLabel": "This project",
+        "modes": [
+          {
+            "label": "Search",
+            "tag": "Recall",
+            "title": "The client already knows the words",
+            "text": "Search depends on recall: the client has to name what they need. It works well when they can, and fails quietly when they can’t."
+          },
+          {
+            "label": "Browse",
+            "tag": "Recognition",
+            "title": "The client knows it when they see it",
+            "text": "Browse depends on recognition, which is easier than recall. Clients who can’t name the skill can still spot the right talent and work. This was the mode our pages were built for.",
+            "owned": true
+          },
+          {
+            "label": "Recommendations",
+            "tag": "Intelligence",
+            "title": "Upwork does the finding",
+            "text": "Recommendations depend on what the platform knows about the client, and put the right talent in front of them before they ask."
+          }
+        ]
+      },
+      "hierarchy": {
+        "eyebrow": "02 · Information architecture",
+        "title": "Hundreds of skills, three levels deep",
+        "intro": "Each category contained several subcategories, so we split them into a three-level hierarchy that clients could find their way through. We designed a page for each level.",
+        "flow": [
+          "Client dashboard",
+          "Category nav",
+          "Browse",
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "flowKey": "Browse",
+        "levels": [
+          {
+            "label": "L1 · Design & Creative",
+            "image": "/upwork-browse/img/hdr-l1.webp",
+            "width": 1482,
+            "height": 246,
+            "alt": "L1 page header for Design and Creative, with subcategory cards for Graphic Design, Video and Animation, Art and Illustration, Branding and Performing Arts.",
+            "text": "L1 is the category. Its header carries subcategory navigation cards, so clients can step down into the area they care about."
+          },
+          {
+            "label": "L2 · Video & Animation",
+            "image": "/upwork-browse/img/hdr-l2.webp",
+            "width": 1482,
+            "height": 247,
+            "alt": "L2 page header for Video and Animation, with a breadcrumb and cards for Video Editing, 3D Animation, Video Production, 2D Animation and Motion Graphics.",
+            "text": "L2 and L3 pages share the L1 structure. The only real difference is the header, where breadcrumbs signal the deeper hierarchy."
+          },
+          {
+            "label": "L3 · Motion Graphics",
+            "image": "/upwork-browse/img/hdr-l3.webp",
+            "width": 1482,
+            "height": 216,
+            "alt": "L3 page header for Motion Graphics, with a three-step breadcrumb and no subcategory cards.",
+            "text": "At L3 the breadcrumb is three steps deep. There are no further subcategories, so the navigation cards fall away and the page goes straight to talent."
+          }
+        ]
+      },
+      "page": {
+        "eyebrow": "03 · The category page",
+        "title": "Why each section is there",
+        "intro": "The L1 page for Design & Creative, top to bottom. Select a note to jump to its section, or a number on the page to read its note.",
+        "image": "/upwork-browse/img/l1-page.webp",
+        "width": 1200,
+        "height": 3887,
+        "sourceHeight": 5600,
+        "alt": "Full Design and Creative category page: header, subcategory cards, freelancer carousels, projects, consultants, browse categories, post a job, talent grid, more categories and footer.",
+        "notes": [
+          {
+            "y": 39,
+            "title": "Universal header",
+            "text": "The header section common across all pages."
+          },
+          {
+            "y": 251,
+            "title": "Subcategory nav cards",
+            "text": "Let clients browse through the top subcategories within a category."
+          },
+          {
+            "y": 518,
+            "title": "Top subcategory, top talent",
+            "text": "The first section holds the top subcategory in the category and its top 4 freelancers. Visual cards lead with the freelancer’s work, then their photo, name, keywords and key numbers."
+          },
+          {
+            "y": 1030,
+            "title": "An older card style",
+            "text": "A variation we wanted to show for visual comparison. We went with the top card style, which had more information."
+          },
+          {
+            "y": 1623,
+            "title": "“See all freelancers”",
+            "text": "Takes clients to every freelancer in that subcategory. It assumes they are already interested in it."
+          },
+          {
+            "y": 2245,
+            "title": "Consultations",
+            "text": "A new kind of engagement Upwork had started: lighter than a hire, for smaller jobs."
+          },
+          {
+            "y": 2747,
+            "title": "Browse categories, again",
+            "text": "A second chance to look at subcategories, for clients who missed them at the top or want to look again."
+          },
+          {
+            "y": 3163,
+            "title": "Post a job",
+            "text": "Another way to attract freelancers: post a job and let them bid."
+          },
+          {
+            "y": 3579,
+            "title": "Beyond the most popular",
+            "text": "The last set of cards is a random mix of freelancers from less popular categories."
+          },
+          {
+            "y": 4106,
+            "title": "What a card shows",
+            "text": "Rate, jobs completed, Job Success, the Boost signal (freelancers paying to advertise) and save for later. Based on client interviews."
+          },
+          {
+            "y": 4943,
+            "title": "Browse more categories",
+            "text": "Lets clients move sideways across categories without leaving the page."
+          },
+          {
+            "y": 5351,
+            "title": "Footer",
+            "text": "Owned by the marketing and brand team."
+          }
+        ]
+      },
+      "card": {
+        "eyebrow": "04 · The freelancer card",
+        "title": "A small card carrying big decisions",
+        "intro": "The card is where a client decides whether to look closer. What it shows came from client interviews.",
+        "anatomy": {
+          "image": "/upwork-browse/img/card-visual.webp",
+          "width": 297,
+          "height": 268,
+          "alt": "Visual freelancer card for Ahmed Z., Book Design: a work sample image, profile photo, name, speciality, rate of 37 dollars an hour, 436 jobs, 100 percent job success, a boost icon and a save heart.",
+          "parts": [
+            {
+              "x": -5,
+              "y": 32,
+              "title": "Work first",
+              "text": "The freelancer’s work examples lead the card."
+            },
+            {
+              "x": -5,
+              "y": 70,
+              "title": "Who they are",
+              "text": "Profile photo, name and keywords."
+            },
+            {
+              "x": -5,
+              "y": 89,
+              "title": "Key numbers",
+              "text": "Rate, total jobs completed and Job Success."
+            },
+            {
+              "x": 105,
+              "y": 89,
+              "title": "Boost signal",
+              "text": "Shows the freelancer paid to advertise themselves."
+            },
+            {
+              "x": 105,
+              "y": 70,
+              "title": "Save for later",
+              "text": "Favourite a freelancer and come back to them."
+            }
+          ]
+        },
+        "compareTitle": "Visual or non-visual?",
+        "compareText": "Some categories, like data entry, were judged not to need work samples. Those freelancers got a non-visual card, with a larger profile photo and the key skills they chose.",
+        "variants": [
+          {
+            "label": "Visual",
+            "image": "/upwork-browse/img/card-visual.webp",
+            "width": 297,
+            "height": 268,
+            "alt": "Visual card: work sample on top, then profile and key numbers."
+          },
+          {
+            "label": "Non-visual",
+            "image": "/upwork-browse/img/card-nonvisual.webp",
+            "width": 292,
+            "height": 320,
+            "alt": "Non-visual card for the same freelancer: a larger round profile photo, Top Rated Plus badge, title, key numbers and four skill tags."
+          }
+        ],
+        "dissent": {
+          "label": "Where I disagreed",
+          "text": "I did not agree with having cards without a visual section. My preference was that all cards have a visual background, so they look consistent, and so every freelancer can add personality to their card regardless of their field."
+        },
+        "setAside": {
+          "image": "/upwork-browse/img/card-project.webp",
+          "width": 296,
+          "height": 392,
+          "alt": "Earlier card variant: a large image, a project title, delivery time and starting price, with the freelancer below.",
+          "label": "Considered and set aside",
+          "title": "An earlier card for visual comparison",
+          "text": "This was an older variation of the card we wanted to display for visual comparison. Ultimately we went with the freelancer card above, which carried more information."
+        }
+      },
+      "preview": {
+        "eyebrow": "05 · Profile preview",
+        "title": "Bridging the card and the full profile",
+        "text": "Cards hold very little compared with a full profile. At any point while browsing, clicking a freelancer opened a quick preview pane, so a client could go deeper without losing their place.",
+        "hint": "Try it: select the highlighted card.",
+        "openLabel": "Open preview",
+        "closeLabel": "Close preview",
+        "background": {
+          "image": "/upwork-browse/img/stage-bg.webp",
+          "width": 1200,
+          "height": 740,
+          "alt": "Admin and Customer Support category page with freelancer cards."
+        },
+        "hit": {
+          "left": 50.8,
+          "top": 61.6,
+          "width": 19,
+          "height": 33.4
+        },
+        "pane": {
+          "image": "/upwork-browse/img/profile-pane.webp",
+          "width": 1000,
+          "height": 1100,
+          "alt": "Profile preview pane for Michelle M.: ID verified, rate, location, local time, availability, skills, feedback summary of 4.5 out of 5 from 24 reviews, recent reviews, and a work snapshot."
+        }
+      },
+      "concepts": {
+        "eyebrow": "06 · Concepts and testing",
+        "title": "Two concepts, put in front of clients",
+        "intro": "Concept 1 used visual cards everywhere. Concept 2 mixed visual and non-visual pages, shown here on Admin & Customer Support. Its header drops the subcategory icons: finding and presenting icons for each of hundreds of subcategories would have taken considerable effort.",
+        "items": [
+          {
+            "label": "Concept 1 · Visual",
+            "image": "/upwork-browse/img/concept-1.webp",
+            "width": 1200,
+            "height": 1045,
+            "alt": "Concept 1: Design and Creative page with visual freelancer cards."
+          },
+          {
+            "label": "Concept 2 · Mixed",
+            "image": "/upwork-browse/img/concept-2.webp",
+            "width": 1200,
+            "height": 1044,
+            "alt": "Concept 2: Admin and Customer Support page with non-visual freelancer cards and a header without subcategory icons."
+          }
+        ],
+        "research": [
+          {
+            "label": "Participants",
+            "stat": "10",
+            "text": "clients recruited: 5 with previous freelancer experience, 5 without."
+          },
+          {
+            "label": "Learning goals",
+            "list": [
+              "Usability of the Universal Browse designs",
+              "Does the design help users achieve their goals?",
+              "Usefulness for logged-in and logged-out users"
+            ]
+          },
+          {
+            "label": "Sample tasks",
+            "list": [
+              "You want to look at the available talent in Design & Creative. Where would you start?",
+              "What happens after you click on a talent tile?",
+              "You are looking for a designer who could do a quick video call with you. Where would you go?"
+            ]
+          }
+        ],
+        "outcomes": []
+      }
+    }
   },
   "kroger-ai": {
     "fullWidth": true,

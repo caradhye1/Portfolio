@@ -1,3 +1,3 @@
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   res.status(403).json({ error: 'Admin login not available in production' });
-};
+}

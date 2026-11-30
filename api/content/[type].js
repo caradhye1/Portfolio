@@ -1,18 +1,20 @@
-const path = require('path');
-const dataDir = path.join(__dirname, '..', '..', 'server', 'data');
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const CONTENT = {
-  caseStudies:     require(path.join(dataDir, 'caseStudies.json')),
-  hero:            require(path.join(dataDir, 'hero.json')),
-  projects:        require(path.join(dataDir, 'projects.json')),
-  publications:    require(path.join(dataDir, 'publications.json')),
-  recommendations: require(path.join(dataDir, 'recommendations.json')),
-};
+// server/data/** is bundled into this function via vercel.json `includeFiles`.
+// Vercel runs functions with the project root as the working directory.
+const dataDir = join(process.cwd(), 'server', 'data');
 
-module.exports = function handler(req, res) {
+const TYPES = ['caseStudies', 'hero', 'projects', 'publications', 'recommendations'];
+
+const CONTENT = Object.fromEntries(
+  TYPES.map((type) => [type, JSON.parse(readFileSync(join(dataDir, `${type}.json`), 'utf8'))])
+);
+
+export default function handler(req, res) {
   const type = req.query.type;
-  if (!CONTENT[type]) {
+  if (!Object.hasOwn(CONTENT, type)) {
     return res.status(400).json({ error: 'Unknown content type' });
   }
   res.status(200).json(CONTENT[type]);
-};
+}

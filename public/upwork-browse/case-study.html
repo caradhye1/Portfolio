@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upwork Browse Case Study</title>
+<meta name="description" content="How I led the design of Upwork's browse experience, and the reasoning behind each decision.">
+<!-- Portfolio design system: Geist and the tokens in src/index.css. -->
+<link rel="stylesheet" href="/upwork-browse/portfolio.css">
+<style>
+/* PROPOSED page tokens. The portfolio token layer has no radius, duration or width tokens yet.
+   Radius values match what the site ships (CaseStudy.css 8px/12px, .btn-primary 160px); duration is DESIGN.md §5. */
+:root {
+  --cs-radius-sm: 8px;
+  --cs-radius-md: 12px;
+  --cs-radius-device: 36px;
+  --cs-radius-pill: 160px;
+  --cs-duration: 180ms;
+  --cs-duration-slow: 260ms;
+  --cs-easing: ease;
+  --cs-content: 1792px;
+  --cs-gutter: var(--space-7);
+  --cs-notes: 340px;
+  --cs-prose: 760px;
+  --cs-measure: 960px;
+  --cs-marker: 28px;
+  --cs-card-max: 420px;
+  --cs-compare-min: 380px;
+  --cs-compare-img: 320px;
+  --cs-target: 44px;
+  --cs-tree-min: 600px;
+  --cs-wire: 2px;
+  --cs-wire-on: 3px;
+  --cs-leader-dash: 3 4;
+  --cs-flow-h: 82vh;
+  --cs-phone-w: 375px;
+  --cs-phone-h: 720px;
+  --cs-pane-w: 57.9%;
+  --cs-scrim-opacity: 0.45;
+  --cs-focus: 2px solid var(--color-accent-blue-hover);
+  /* The hero frame's own rounded corners, as a share of its width / height (Figma frame, 1600 × 1072 crop). */
+  --cs-hero-corner: 4.7% / 7%;
+}
+@media (prefers-reduced-motion: reduce) { :root { --cs-duration: 0.01ms; --cs-duration-slow: 0.01ms; } }
+
+body { background: var(--color-bg); color: var(--color-text); }
+:focus-visible { outline: var(--cs-focus); outline-offset: var(--space-1); }
+.cs-wrap { max-width: calc(var(--cs-content) + var(--space-7) * 2); margin: 0 auto; padding: 0 var(--space-7) var(--space-8); }
+
+/* ── Type: heading, body and metadata are always three different sizes ── */
+.cs-h1 { font-size: var(--text-4xl); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+.cs-h2 { font-size: var(--text-3xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; max-width: var(--cs-prose); }
+.cs-h3 { font-size: var(--text-lg); line-height: 1.3; font-weight: 600; }
+.cs-h3--lg { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.02em; }
+.cs-lede { font-size: var(--text-md); line-height: 1.55; color: var(--color-text-light); max-width: var(--cs-prose); }
+.cs-body { font-size: var(--text-base); line-height: 1.65; color: var(--color-text-light); max-width: var(--cs-prose); }
+.cs-body strong, .cs-lede strong { color: var(--color-text); font-weight: 600; }
+.cs-small { font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); }
+.cs-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.cs-list { padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.cs-hl { background: var(--color-accent-yellow); color: var(--color-text); padding: 0 var(--space-1); border-radius: var(--space-1); }
+
+/* ── Navigation ── */
+.cs-back { display: inline-flex; align-items: center; gap: var(--space-2); margin: var(--space-5) 0 0 calc(var(--space-2) * -1); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
+.cs-back:hover { background: var(--color-bg-cream); color: var(--color-text); }
+.cs-back:active { background: var(--color-bg-cream2); }
+
+/* Breadcrumb above each section, matching the section navigator */
+.cs-crumb { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-crumb span + span::before { content: "›"; margin-right: var(--space-2); }
+.cs-crumb span:last-child { color: var(--color-text); font-weight: 500; }
+
+/* ── Hero ── */
+.cs-hero { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding-top: var(--space-7); }
+#s-top { padding-bottom: var(--space-9); }
+.cs-hero__text { display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; }
+.cs-hero .cs-plate img { border-radius: var(--cs-hero-corner); }
+.cs-meta { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+.cs-meta div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4); }
+.cs-meta dt { font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-meta dd { font-size: var(--text-base); line-height: 1.5; }
+
+/* ── Sections ── */
+.cs-section { padding: var(--space-9) 0; border-top: 1px solid var(--color-border); }
+.cs-section__head { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-7); }
+.cs-quote { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--color-border-dark); max-width: var(--cs-prose); }
+.cs-quote p { font-size: var(--text-xl); line-height: 1.5; font-weight: 500; color: var(--color-text); }
+.cs-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cs-notes); gap: var(--cs-gutter); align-items: start; }
+.cs-row--spaced { margin-top: var(--space-8); }
+.cs-wfs--spaced { margin-top: var(--space-8); }
+
+/* Approach: approach and vision side by side, focus and principles across the full width */
+.cs-approach { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: start; }
+.cs-approach .cs-quote { margin-top: var(--space-6); }
+.cs-vision { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border: 1px solid var(--color-border-dark); border-radius: var(--cs-radius-md); }
+.cs-vision__statement { font-size: var(--text-xl); line-height: 1.4; font-weight: 500; color: var(--color-text); }
+.cs-vision__team { font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-vision__note { padding: var(--space-4) var(--space-5); border-left: 3px solid var(--color-accent-yellow); background: var(--color-accent-yellow-light); border-radius: 0 var(--cs-radius-sm) var(--cs-radius-sm) 0; font-size: var(--text-base); line-height: 1.55; color: var(--color-text); }
+.cs-focus { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); margin-top: var(--space-8); padding-top: var(--space-7); border-top: 2px solid var(--color-border-dark); align-items: start; }
+.cs-principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); list-style: none; counter-reset: p; }
+.cs-principles li { counter-increment: p; display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--text-base); line-height: 1.4; color: var(--color-text); }
+.cs-principles li::before { content: counter(p); font-size: var(--text-2xl); font-weight: 600; line-height: 1; color: var(--color-text); }
+
+/* Three ways diagram */
+.cs-modes { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 2fr); grid-template-rows: repeat(3, minmax(0, 1fr)); max-width: var(--cs-measure); }
+.cs-modes__lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cs-modes__lines path { fill: none; stroke: var(--color-border); stroke-width: var(--cs-wire); vector-effect: non-scaling-stroke; transition: stroke var(--cs-duration) var(--cs-easing); }
+.cs-modes__lines path.is-on { stroke: var(--color-text); stroke-width: var(--cs-wire-on); }
+.cs-node { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--color-border-dark); border-radius: var(--cs-radius-md); background: var(--color-bg); font-size: var(--text-base); font-weight: 600; line-height: 1.3; }
+.cs-node span { font-size: var(--text-sm); font-weight: 400; color: var(--color-text-light); }
+.cs-modes__start { grid-column: 1; grid-row: 1 / 4; align-self: center; }
+.cs-modes__end { grid-column: 5; grid-row: 1 / 4; align-self: center; }
+.cs-mode { grid-column: 3; margin: var(--space-2) 0; text-align: left; border-color: var(--color-border); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-mode--1 { grid-row: 1; } .cs-mode--2 { grid-row: 2; } .cs-mode--3 { grid-row: 3; }
+.cs-mode:hover { border-color: var(--color-border-dark); }
+.cs-mode:active { background: var(--color-bg-cream); }
+.cs-mode:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-mode[aria-pressed="true"] { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
+.cs-mode[aria-pressed="true"] span { color: var(--color-text); }
+.cs-node .cs-mode__ours { font-size: var(--text-xs); font-weight: 600; color: var(--color-text); }
+.cs-mode-detail { max-width: var(--cs-measure); margin-top: var(--space-5); padding: var(--space-5) var(--space-6); border-radius: var(--cs-radius-md); background: var(--color-accent-yellow-light); display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Hierarchy diagram */
+.cs-ia { border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); padding: var(--space-6); overflow-x: auto; scrollbar-width: thin; margin-bottom: var(--space-7); }
+.cs-ia__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 0 var(--space-4); min-width: var(--cs-tree-min); }
+.cs-ia__flow { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); height: var(--cs-target); }
+.cs-ia__arrow { font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-tnode { display: flex; align-items: center; justify-content: center; min-height: var(--cs-target); padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border); border-radius: var(--cs-radius-sm); background: var(--color-bg); font-size: var(--text-xs); line-height: 1.25; text-align: center; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-ia__flow .cs-tnode { padding: 0 var(--space-3); font-size: var(--text-sm); white-space: nowrap; }
+.cs-tnode.is-browse, .cs-tnode.is-path { border-color: var(--color-border-dark); color: var(--color-text); font-weight: 600; }
+.cs-tree { grid-column: 2; grid-row: 1 / 3; }
+.cs-tree__row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); align-items: stretch; }
+.cs-tree__row[data-level="1"] .cs-tnode { grid-column: 3 / 5; }
+.cs-tree__row[data-level="2"] .cs-tnode:nth-child(1) { grid-column: 1 / 4; justify-self: center; width: 70%; }
+.cs-tree__row[data-level="2"] .cs-tnode:nth-child(2) { grid-column: 4 / 7; justify-self: center; width: 70%; }
+.cs-tree__wire { display: block; width: 100%; height: var(--space-6); overflow: visible; }
+.cs-tree__wire path { fill: none; stroke: var(--color-border); stroke-width: var(--cs-wire); vector-effect: non-scaling-stroke; }
+.cs-tree__wire path.is-path { stroke: var(--color-text); }
+.cs-tree__row.is-on .cs-tnode { background: var(--color-bg-cream); border-color: var(--color-border-dark); color: var(--color-text); }
+.cs-tree__row.is-on .cs-tnode.is-path { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
+.cs-ia__levels { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; gap: var(--space-6); padding-left: var(--space-4); border-left: 1px solid var(--color-border); }
+.cs-ia__levels p { display: flex; flex-direction: column; justify-content: center; min-height: var(--cs-target); font-size: var(--text-xs); line-height: 1.3; color: var(--color-text-light); }
+.cs-ia__levels p strong { font-size: var(--text-sm); color: var(--color-text); font-weight: 600; }
+.cs-ia__legend { margin-top: var(--space-5); font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-levels-intro { margin: var(--space-3) 0 var(--space-5); }
+.cs-level-notes { display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-level-notes > .cs-body { margin: 0 0 var(--space-3); }
+
+/* ── Product frames: a quiet tint around every Upwork screen; the screen itself is unchanged.
+      Product names are set in mono so they read as the product, not as my writing. ── */
+.cs-figure { margin: 0; display: flex; flex-direction: column; }
+.cs-figure > .cs-caption, .cs-figtitle { order: -1; margin: 0 0 var(--space-3); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.4; color: var(--color-text-light); }
+.cs-plate { position: relative; background: var(--color-bg-cream2); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); padding: var(--space-4); }
+.cs-plate img { display: block; width: 100%; height: auto; border-radius: var(--cs-radius-sm); }
+.cs-shot { position: relative; }
+
+/* ── My layer: yellow. Bubbles on a design only show while you hover or focus it ── */
+.cs-toggle { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.cs-toggle button { min-height: var(--cs-target); padding: 0 var(--space-4); border-radius: var(--cs-radius-pill); border: 1px solid var(--color-border); background: var(--color-bg); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
+.cs-toggle button:hover { border-color: var(--color-border-dark); color: var(--color-text); }
+.cs-toggle button:active { background: var(--color-bg-cream); }
+.cs-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-toggle button[aria-pressed="true"] { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); color: var(--color-text); }
+.cs-toggle--gap { margin-bottom: var(--space-4); }
+
+.cs-marker { position: absolute; width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); border: 2px solid var(--color-bg-dark); background: var(--color-accent-yellow); color: var(--color-text); font-size: var(--text-xs); font-weight: 700; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration) var(--cs-easing), transform var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-plate:hover .cs-marker, .cs-plate:focus-within .cs-marker, .cs-marker.is-on, .cs-marker[aria-pressed="true"] { opacity: 1; pointer-events: auto; }
+.cs-marker:hover { transform: translate(-50%, -50%) scale(1.12); }
+.cs-marker:active { transform: translate(-50%, -50%) scale(1); }
+.cs-marker:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-marker.is-on, .cs-marker[aria-pressed="true"] { background: var(--color-bg-dark); color: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
+.cs-marker--edge { left: auto; right: var(--space-3); transform: translateY(-50%); }
+.cs-marker--edge:hover { transform: translateY(-50%) scale(1.12); }
+.cs-marker--edge:active { transform: translateY(-50%); }
+
+.cs-note { display: grid; grid-template-columns: var(--cs-marker) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--cs-radius-md); border: 1px solid transparent; background: none; text-align: left; font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-note strong { display: block; margin-bottom: var(--space-1); font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
+.cs-note__num { width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); background: var(--color-accent-yellow); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: 700; color: var(--color-text); }
+.cs-note:hover, .cs-note.is-on { background: var(--color-bg-cream); }
+.cs-note:active { background: var(--color-bg-cream2); }
+.cs-note:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-note[aria-pressed="true"] { background: var(--color-accent-yellow-light); border-color: var(--color-accent-yellow); }
+
+/* Notes pinned beside a design at the height of the part they describe */
+.cs-anno { position: relative; list-style: none; }
+.cs-anno .cs-note { position: absolute; left: 0; right: 0; }
+.cs-leaders { position: absolute; top: 0; left: calc(var(--cs-gutter) * -1); width: var(--cs-gutter); height: 100%; overflow: visible; pointer-events: none; }
+.cs-leaders path { fill: none; stroke: var(--color-text-light); stroke-width: 1; stroke-dasharray: var(--cs-leader-dash); transition: stroke var(--cs-duration) var(--cs-easing); }
+.cs-leaders circle { fill: var(--color-accent-yellow); stroke: var(--color-bg-dark); stroke-width: 1; }
+.cs-leaders .is-on path { stroke: var(--color-text); stroke-dasharray: none; }
+.cs-anno__empty { font-size: var(--text-sm); color: var(--color-text-light); }
+
+/* ── Clickable flows ── */
+.cs-flow { border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); overflow: hidden; }
+.cs-flow__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); background: var(--color-bg); }
+.cs-flow__hint { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); line-height: 1.45; color: var(--color-text); max-width: var(--cs-prose); }
+.cs-flow__hint::before { content: ""; flex: none; width: var(--space-5); height: var(--space-4); border: 2px dashed var(--color-text); border-radius: var(--space-1); background: var(--color-accent-yellow-light); }
+.cs-flow__viewport { height: var(--cs-flow-h); overflow-y: auto; padding: var(--space-5); scrollbar-width: thin; }
+.cs-flow__viewport--auto { height: auto; }
+.cs-hot { position: absolute; z-index: 1; border: 2px dashed var(--color-text); border-radius: var(--space-1); background: var(--color-accent-yellow-light); transition: background-color var(--cs-duration) var(--cs-easing), transform var(--cs-duration) var(--cs-easing); }
+.cs-hot:hover { border-style: solid; background: transparent; }
+.cs-hot:active { transform: scale(0.98); }
+.cs-hot:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-hot:focus-visible { outline: var(--cs-focus); outline-offset: var(--space-1); }
+
+/* Wireframes: black and white, a third of the product page's size, differences drawn in black */
+.cs-wfs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-bottom: var(--space-7); }
+.cs-wf { display: flex; flex-direction: column; gap: var(--space-3); text-align: left; padding: 0; background: none; border: 0; }
+.cs-wf__page { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-border-dark); border-radius: var(--cs-radius-sm); background: var(--color-bg); transition: transform var(--cs-duration) var(--cs-easing); }
+.cs-wf:hover .cs-wf__page { transform: translateY(-2px); }
+.cs-wf:active .cs-wf__page { transform: translateY(0); }
+.cs-wf[aria-pressed="true"] .cs-wf__page { outline: 2px solid var(--color-text); outline-offset: var(--space-1); }
+.cs-wf:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-wf__name { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text); }
+.cs-wf__nav { height: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.cs-wf__hdr { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--color-bg-cream); border-radius: var(--space-1); }
+.cs-wf__crumb { display: flex; gap: var(--space-1); }
+.cs-wf__crumb i { width: var(--space-6); height: var(--space-1); background: var(--color-text-light); border-radius: var(--space-1); }
+.cs-wf__title { width: 45%; height: var(--space-3); background: var(--color-text-light); border-radius: var(--space-1); }
+.cs-wf__text { width: 70%; height: var(--space-1); background: var(--color-border); border-radius: var(--space-1); }
+.cs-wf__cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-1); }
+.cs-wf__cards i { height: var(--space-6); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--space-1); }
+.cs-wf__cards--icons i { background-image: radial-gradient(circle at 50% 40%, var(--color-text-light) 0 18%, transparent 19%); }
+.cs-wf__none { height: var(--space-6); border: 1px dashed var(--color-text); border-radius: var(--space-1); }
+.cs-wf__label { height: var(--space-2); width: 35%; background: var(--color-text-light); border-radius: var(--space-1); margin-top: var(--space-1); }
+.cs-wf__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.cs-wf__grid i { height: var(--space-7); border: 1px solid var(--color-border); border-radius: var(--space-1); background: linear-gradient(var(--color-border) 0 55%, transparent 55%); }
+.cs-wf__grid--people i { background: radial-gradient(circle at 50% 30%, var(--color-text-light) 0 14%, transparent 15%), linear-gradient(transparent 62%, var(--color-border) 62% 70%, transparent 70% 78%, var(--color-border) 78% 86%, transparent 86%); }
+.cs-wf__chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.cs-wf__chips i { width: var(--space-7); height: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--cs-radius-pill); }
+.cs-wf__banner { height: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--space-1); }
+.cs-wf__foot { height: var(--space-4); background: var(--color-text-light); border-radius: var(--space-1); }
+.cs-wf .is-diff { outline: 2px solid var(--color-text); outline-offset: 2px; border-radius: var(--space-1); position: relative; }
+.cs-wf .is-diff i, .cs-wf i.is-diff { border-color: var(--color-text); }
+.cs-wf__crumb.is-diff i { background: var(--color-text); }
+.cs-wf__num { position: absolute; top: calc(var(--space-2) * -1); right: calc(var(--space-2) * -1); width: var(--space-5); height: var(--space-5); border-radius: var(--cs-radius-pill); background: var(--color-text); color: var(--color-bg); font-size: var(--text-xs); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.cs-wf__diffs { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.cs-wf__diffs li { display: grid; grid-template-columns: var(--space-5) minmax(0, 1fr); gap: var(--space-2); font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-light); }
+.cs-wf__diffs b { width: var(--space-5); height: var(--space-5); border-radius: var(--cs-radius-pill); background: var(--color-text); color: var(--color-bg); font-size: var(--text-xs); display: flex; align-items: center; justify-content: center; }
+
+/* Phone */
+.cs-mobile { display: grid; grid-template-columns: var(--cs-phone-w) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.cs-phone { width: var(--cs-phone-w); padding: var(--space-3); border-radius: var(--cs-radius-device); background: var(--color-bg-dark); }
+.cs-phone__screen { height: var(--cs-phone-h); overflow-y: auto; border-radius: calc(var(--cs-radius-device) - var(--space-3)); background: var(--color-bg); scrollbar-width: none; }
+.cs-phone__screen .cs-shot img { display: block; width: 100%; height: auto; }
+.cs-mobile__side { display: flex; flex-direction: column; gap: var(--space-6); }
+.cs-wfs--mobile { margin: 0; }
+/* Mobile wireframes: portrait phone screens, half the phone's width, content clipped at the bottom like a real screen */
+.cs-wfs--mobile .cs-wf { align-items: flex-start; }
+.cs-mwf { width: 100%; max-width: calc(var(--cs-phone-w) / 2); aspect-ratio: 9 / 19.5; padding: 0; gap: 0; overflow: hidden; border-width: 2px; border-color: var(--color-text); border-radius: calc(var(--cs-radius-device) / 2); }
+.cs-mwf__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-3) var(--space-2); border-bottom: 1px solid var(--color-border); }
+.cs-mwf__bar i { display: block; height: var(--space-2); border-radius: var(--space-1); background: var(--color-text-light); }
+.cs-mwf__bar i:nth-child(1), .cs-mwf__bar i:nth-child(3) { width: var(--space-3); }
+.cs-mwf__bar i:nth-child(2) { width: var(--space-8); }
+.cs-mwf__hdr { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-4); background: var(--color-bg-cream); }
+.cs-mwf__crumb { position: relative; display: flex; gap: var(--space-1); align-self: flex-start; }
+.cs-mwf__crumb i { width: var(--space-5); height: var(--space-1); border-radius: var(--space-1); background: var(--color-text); }
+.cs-mwf__title { display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-mwf__title i { height: var(--space-3); border-radius: var(--space-1); background: var(--color-text-light); }
+.cs-mwf__title i:first-child { width: 80%; } .cs-mwf__title i:last-child { width: 55%; }
+.cs-mwf__lines { display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-mwf__lines i { height: var(--space-1); border-radius: var(--space-1); background: var(--color-border); }
+.cs-mwf__lines i:last-child { width: 60%; }
+.cs-mwf__btn { width: 40%; height: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--cs-radius-pill); background: var(--color-bg); }
+.cs-mwf__strip { position: relative; display: block; }
+.cs-mwf__track { display: flex; gap: var(--space-1); overflow: hidden; }
+.cs-mwf__track i { flex: none; border: 1px solid var(--color-border); border-radius: var(--space-1); background: var(--color-bg); }
+.cs-mwf__strip--cards .cs-mwf__track i { width: 60%; height: var(--space-6); background-image: radial-gradient(circle at 18% 50%, var(--color-text-light) 0 var(--space-2), transparent calc(var(--space-2) + 1px)); }
+.cs-mwf__strip--chips .cs-mwf__track i { width: 38%; height: var(--space-5); }
+.cs-mwf__strip--none { height: var(--space-5); border: 1px dashed var(--color-text); border-radius: var(--space-1); }
+.cs-mwf__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-3); }
+.cs-mwf__label { width: 70%; height: var(--space-3); border-radius: var(--space-1); background: var(--color-text-light); }
+.cs-mwf__strip--people .cs-mwf__track i { width: 80%; height: var(--space-9); background: linear-gradient(var(--color-border) 0 55%, transparent 55%), var(--color-bg); }
+
+/* Profile preview stage */
+.cs-stage { overflow: hidden; border-radius: var(--cs-radius-sm); }
+.cs-stage > img { border-radius: 0; }
+.cs-scrim { position: absolute; inset: 0; z-index: 2; background: var(--color-bg-dark); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration-slow) var(--cs-easing); }
+.cs-pane { position: absolute; top: 0; right: 0; bottom: 0; z-index: 3; width: var(--cs-pane-w); background: var(--color-bg); transform: translateX(100%); visibility: hidden; transition: transform var(--cs-duration-slow) var(--cs-easing), visibility var(--cs-duration-slow); }
+.cs-pane img { border-radius: 0; }
+.cs-close { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 4; min-height: var(--cs-target); padding: 0 var(--space-4); border-radius: var(--cs-radius-pill); background: var(--color-accent-yellow); color: var(--color-text); font-size: var(--text-sm); font-weight: 600; transition: background-color var(--cs-duration) var(--cs-easing); }
+.cs-close:hover { background: var(--color-bg); }
+.cs-close:active { transform: translateY(1px); }
+.cs-close:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-stage.is-open .cs-scrim { opacity: var(--cs-scrim-opacity); }
+.cs-stage.is-open .cs-pane { transform: translateX(0); visibility: visible; }
+.cs-stage.is-open .cs-hot { visibility: hidden; }
+
+/* Other content */
+.cs-headers { display: flex; flex-direction: column; gap: var(--space-4); }
+.cs-variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.cs-variants-title { margin-top: var(--space-8); }
+.cs-card-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--cs-notes); gap: var(--cs-gutter); align-items: start; }
+.cs-anatomy { max-width: calc(var(--cs-card-max) + var(--space-8) * 2); margin: 0 auto; padding: var(--space-6) var(--space-8); }
+.cs-anatomy__card { position: relative; }
+.cs-parts { display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-compare { display: flex; align-items: center; justify-content: center; min-height: var(--cs-compare-min); }
+.cs-compare img { width: auto; max-width: 100%; max-height: var(--cs-compare-img); }
+.cs-research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); margin-top: var(--space-6); max-width: var(--cs-measure); }
+.cs-result { margin-top: var(--space-8); padding: var(--space-6) var(--space-7); border-radius: var(--cs-radius-md); background: var(--color-accent-yellow-light); display: flex; flex-direction: column; gap: var(--space-3); max-width: var(--cs-measure); }
+.cs-result p { font-size: var(--text-xl); line-height: 1.45; font-weight: 500; color: var(--color-text); }
+.cs-bottom { display: flex; justify-content: space-between; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+
+/* Section navigator: ticks beside a progress rail; section names appear on hover or keyboard focus */
+.cs-scrollnav { position: fixed; top: 50%; right: var(--space-3); z-index: 10; transform: translateY(-50%); display: none; }
+.cs-scrollnav__panel { display: flex; align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); border: 1px solid transparent; border-radius: var(--cs-radius-md); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav:hover .cs-scrollnav__panel, .cs-scrollnav:focus-within .cs-scrollnav__panel { background: var(--color-bg); border-color: var(--color-border); }
+.cs-scrollnav ol { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-scrollnav a { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); min-height: var(--space-6); padding: 0 var(--space-1) 0 var(--space-3); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); color: var(--color-text-light); white-space: nowrap; transition: color var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav__label { display: none; }
+.cs-scrollnav:hover .cs-scrollnav__label, .cs-scrollnav:focus-within .cs-scrollnav__label { display: inline; }
+.cs-scrollnav:not(:hover):not(:focus-within) a { padding-left: var(--space-1); }
+.cs-scrollnav__tick { flex: none; width: var(--space-3); height: 2px; border-radius: var(--cs-radius-pill); background: var(--color-text-light); opacity: 0.45; transition: opacity var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav a:hover { color: var(--color-text); background: var(--color-bg-cream); }
+.cs-scrollnav a:hover .cs-scrollnav__tick { opacity: 1; }
+.cs-scrollnav a:active { background: var(--color-bg-cream2); }
+.cs-scrollnav a[aria-current="true"] { color: var(--color-text); font-weight: 600; }
+.cs-scrollnav a[aria-current="true"] .cs-scrollnav__tick { width: var(--space-5); opacity: 1; background: var(--color-text); }
+.cs-scrollnav__rail { position: relative; flex: none; width: 2px; border-radius: var(--cs-radius-pill); background: var(--color-border); overflow: hidden; }
+.cs-scrollnav__fill { position: absolute; inset: 0; background: var(--color-accent-yellow); transform-origin: top; transform: scaleY(0); }
+@media (min-width: 1100px) { .cs-scrollnav { display: block; } }
+
+/* Below 768px the page is not designed to work: say so instead */
+.cs-narrow { display: none; }
+
+@media (min-width: 1700px) {
+  :root { --cs-notes: 400px; --cs-gutter: var(--space-8); }
+  .cs-wrap { padding: 0 var(--space-8) var(--space-8); }
+  .cs-note { font-size: var(--text-base); }
+}
+@media (max-width: 1100px) {
+  :root { --cs-notes: 230px; --cs-gutter: var(--space-6); --cs-phone-w: 320px; --cs-phone-h: 620px; }
+  .cs-wrap { padding: 0 var(--space-5) var(--space-7); }
+  .cs-hero, .cs-approach { grid-template-columns: minmax(0, 1fr); }
+  .cs-focus { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .cs-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-note { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  .cs-note strong { font-size: var(--text-sm); }
+  .cs-ia__grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .cs-ia__flow { grid-column: 1 / 3; justify-content: center; margin-bottom: var(--space-5); }
+  .cs-ia__flow .cs-ia__arrow:last-child { transform: rotate(90deg); }
+  .cs-tree { grid-column: 1; grid-row: 2; }
+  .cs-ia__levels { grid-column: 2; grid-row: 2; }
+  .cs-wfs { gap: var(--space-4); }
+  .cs-variants { gap: var(--space-3); }
+  .cs-anatomy { padding: var(--space-5) var(--space-7); }
+  .cs-mobile { gap: var(--space-6); }
+}
+@media (max-width: 767px) {
+  .cs-wrap, .cs-scrollnav { display: none; }
+  .cs-narrow { display: flex; flex-direction: column; gap: var(--space-4); justify-content: center; min-height: 100vh; padding: var(--space-6) var(--space-5); }
+}
+</style>
+</head>
+<body>
+<div class="cs-narrow" role="note">
+  <h1 class="cs-h3 cs-h3--lg">Upwork Browse Experience</h1>
+  <p class="cs-body">This page is designed for a wider screen, at least 768 pixels wide. Please open it on a tablet or computer.</p>
+  <a class="cs-back" href="/#projects">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Case Studies
+  </a>
+</div>
+
+<nav class="cs-scrollnav" aria-label="Sections of this case study">
+  <div class="cs-scrollnav__panel"><ol id="scrollnav"></ol><div class="cs-scrollnav__rail" aria-hidden="true"><div class="cs-scrollnav__fill" id="scrollfill"></div></div></div>
+</nav>
+
+<main class="cs-wrap">
+  <a class="cs-back" href="/#projects">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Case Studies
+  </a>
+
+  <header id="s-top" data-nav="Overview">
+    <div class="cs-hero">
+      <div class="cs-hero__text">
+        <h1 class="cs-h1">Upwork Browse Experience</h1>
+        <p class="cs-lede">Clients came to Upwork with one question: does Upwork have what I need? I led the design of the browse pages that help them answer it. This case study walks through those designs in the order I presented them, with the reasoning behind each decision.</p>
+        <dl class="cs-meta">
+          <div><dt>Role</dt><dd>Lead Designer / Manager</dd></div>
+          <div><dt>Team</dt><dd>2 Sr Designers, Product Manager, Data Scientist, UX Researcher</dd></div>
+          <div><dt>Team charter</dt><dd>Discovery Team</dd></div>
+        </dl>
+      </div>
+      <div class="cs-plate"><img src="/upwork-browse/img/hero-browse.webp" width="1600" height="1072" alt="Upwork Browse Experience title frame from the prototype: the Upwork logo and a kite, above the Browse freelancers menu with Design and Creative open, listing its subcategories and the skills inside each."></div>
+    </div>
+  </header>
+
+  <!-- My approach -->
+  <section class="cs-section" id="s-approach" aria-labelledby="h-approach" data-nav="My approach">
+    <div class="cs-approach">
+      <div>
+        <h2 class="cs-h2" id="h-approach">My Approach as a Lead Designer / Manager</h2>
+        <blockquote class="cs-quote">
+          <p>I advocated for, and practiced a strong <mark class="cs-hl">rationale based</mark> approach for design. This meant being clear with what your goals are and how you plan on achieving them. This comes from my background in scientific thinking and experimentation, so that if you are wrong you can at least understand why, and build knowledge.</p>
+        </blockquote>
+      </div>
+      <div class="cs-vision">
+        <h3 class="cs-h3 cs-h3--lg">Universal Browse</h3>
+        <p class="cs-vision__statement">Empower clients to find the right fit for their needs by exposing available solutions across categories.</p>
+        <p class="cs-vision__team">Discovery Team</p>
+        <p class="cs-vision__note">The vision statement for the Browse Experience. This was defined right before I joined the team. Nevertheless I thought this was good enough to use.</p>
+      </div>
+    </div>
+    <div class="cs-focus">
+      <h3 class="cs-h3 cs-h3--lg">Focus: Does Upwork have what I need?</h3>
+      <ol class="cs-principles">
+        <li>Self-navigable path</li>
+        <li>Encourage exploration</li>
+        <li>Use familiar patterns (e.g. e-comm)</li>
+        <li>Promote top talent</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Three ways -->
+  <section class="cs-section" id="s-ways" aria-labelledby="h-ways" data-nav="Three ways to find talent">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-ways">Three ways a client finds talent</h2>
+      <p class="cs-body">I proposed that we think about findability as three routes from a need to the right freelancer, each relying on a different kind of thinking. The browse pages I led serve the middle route. Select a route to see what it asks of the client.</p>
+    </div>
+      <div class="cs-modes" role="group" aria-label="Three ways a client finds talent">
+        <svg class="cs-modes__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path data-mode="0" d="M21.3 50 C 28 50, 28 16.7, 34 16.7" /><path data-mode="0" d="M66 16.7 C 72 16.7, 72 50, 78.7 50" />
+          <path data-mode="1" d="M21.3 50 L 34 50" /><path data-mode="1" d="M66 50 L 78.7 50" />
+          <path data-mode="2" d="M21.3 50 C 28 50, 28 83.3, 34 83.3" /><path data-mode="2" d="M66 83.3 C 72 83.3, 72 50, 78.7 50" />
+        </svg>
+        <div class="cs-node cs-modes__start">A client with a need<span>Starts on Upwork</span></div>
+        <button type="button" class="cs-node cs-mode cs-mode--1">Search<span>Relies on recall</span></button>
+        <button type="button" class="cs-node cs-mode cs-mode--2">Browse<span>Relies on recognition</span><span class="cs-mode__ours">The pages I led</span></button>
+        <button type="button" class="cs-node cs-mode cs-mode--3">Recommendations<span>Relies on intelligent suggestions</span></button>
+        <div class="cs-node cs-modes__end">The right freelancer<span>Hired for the job</span></div>
+      </div>
+      <div class="cs-mode-detail" aria-live="polite">
+        <h4 class="cs-h3" id="mode-title"></h4>
+        <p class="cs-body" id="mode-text"></p>
+      </div>
+  </section>
+
+  <!-- Hierarchy -->
+  <section class="cs-section" id="s-hierarchy" aria-labelledby="h-hierarchy" data-nav="Three levels deep">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-hierarchy">Hundreds of skills, three levels deep</h2>
+      <p class="cs-body">Every category held several subcategories, and each of those held many skills. I led the work to organize them into three levels clients could navigate on their own, with a page designed for each level.</p>
+      <p class="cs-body">The diagram traces the route from the client dashboard into Browse, and how the levels branch below it. The highlighted path matches the headers further down.</p>
+    </div>
+    <div class="cs-ia">
+      <div class="cs-ia__grid">
+        <div class="cs-ia__flow" aria-label="How a client reaches Browse">
+          <span class="cs-tnode">Client dashboard</span><span class="cs-ia__arrow" aria-hidden="true">→</span>
+          <span class="cs-tnode">Category nav</span><span class="cs-ia__arrow" aria-hidden="true">→</span>
+          <span class="cs-tnode is-browse">Browse</span><span class="cs-ia__arrow" aria-hidden="true">→</span>
+        </div>
+        <div class="cs-ia__levels" aria-hidden="true">
+          <p><strong>Level 1</strong>Category</p>
+          <p><strong>Level 2</strong>Subcategory</p>
+          <p><strong>Level 3</strong>Skill</p>
+        </div>
+        <div class="cs-tree" role="img" aria-label="Hierarchy: Level 1 category Design and Creative branches into Level 2 subcategories Video and Animation, and Art and Illustration. Video and Animation branches into Level 3 skills Motion Graphics, 2D Animation and 3D Animation. Art and Illustration branches into Illustration, Fine Art, and Cartoons and Comics.">
+          <div class="cs-tree__row" data-level="1"><span class="cs-tnode is-path">Design &amp; Creative</span></div>
+          <svg class="cs-tree__wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path class="is-path" d="M50 0 L25 10" /><path d="M50 0 L75 10" /></svg>
+          <div class="cs-tree__row" data-level="2"><span class="cs-tnode is-path">Video &amp; Animation</span><span class="cs-tnode">Art &amp; Illustration</span></div>
+          <svg class="cs-tree__wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+            <path class="is-path" d="M25 0 L8.3 10" /><path d="M25 0 L25 10" /><path d="M25 0 L41.7 10" />
+            <path d="M75 0 L58.3 10" /><path d="M75 0 L75 10" /><path d="M75 0 L91.7 10" />
+          </svg>
+          <div class="cs-tree__row" data-level="3">
+            <span class="cs-tnode is-path">Motion Graphics</span><span class="cs-tnode">2D Animation</span><span class="cs-tnode">3D Animation</span>
+            <span class="cs-tnode">Illustration</span><span class="cs-tnode">Fine Art</span><span class="cs-tnode">Cartoons &amp; Comics</span>
+          </div>
+        </div>
+      </div>
+      <p class="cs-ia__legend">Examples are from Design &amp; Creative. Every category followed the same three levels.</p>
+    </div>
+
+    <h3 class="cs-h3 cs-h3--lg">What changes from level to level</h3>
+    <p class="cs-body cs-levels-intro">I kept every level on the same page structure, so only the header changes. Select a level to see its header and what is different about it.</p>
+    <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Hierarchy level" data-group="levels"></div>
+    <div class="cs-row">
+      <figure class="cs-figure">
+        <div class="cs-plate"><div class="cs-shot" id="hdr"><img id="level-img" alt=""></div></div>
+        <figcaption class="cs-caption" id="level-cap"></figcaption>
+      </figure>
+      <div class="cs-level-notes" id="level-notes" role="group" aria-label="My notes on this header" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Category pages: wireframes, then the clickable flow -->
+  <section class="cs-section" id="s-pages" aria-labelledby="h-pages" data-nav="L1, L2 and L3 pages">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-pages">L1, L2 and L3 Page Designs</h2>
+      <p class="cs-body">All three levels share one layout. The wireframes show where they differ; below them are the real designs, linked together so you can move through them the way a client would.</p>
+    </div>
+    <div class="cs-wfs" data-wf="pages">
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="l1" aria-label="Show the L1 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb is-diff"><i></i><span class="cs-wf__num">1</span></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__cards cs-wf__cards--icons is-diff"><i></i><i></i><i></i><i></i><i></i><span class="cs-wf__num">2</span></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__banner"></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L1 · Category · Design &amp; Creative</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>Breadcrumb holds one step: the category.</li>
+          <li><b>2</b>Subcategory cards, with icons, lead down to L2.</li>
+        </ol>
+      </div>
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="l2" aria-label="Show the L2 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb is-diff"><i></i><i></i><span class="cs-wf__num">1</span></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__cards cs-wf__cards--icons is-diff"><i></i><i></i><i></i><i></i><i></i><span class="cs-wf__num">2</span></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__banner"></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L2 · Subcategory · Video &amp; Animation</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>Breadcrumb grows to two steps, the key signal of depth.</li>
+          <li><b>2</b>The same cards now lead down to L3 categories.</li>
+        </ol>
+      </div>
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="l3" aria-label="Show the L3 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb is-diff"><i></i><i></i><i></i><span class="cs-wf__num">1</span></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__none is-diff"><span class="cs-wf__num">2</span></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__label is-diff"><span class="cs-wf__num">3</span></span><span class="cs-wf__grid"><i class="is-diff"></i><i class="is-diff"></i><i class="is-diff"></i><i class="is-diff"></i></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__banner"></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L3 · Skill · Motion Graphics</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>Breadcrumb is three steps deep.</li>
+          <li><b>2</b>No more category cards: this is the bottom of the hierarchy.</li>
+          <li><b>3</b>More rows about the category itself, plus related L3 categories.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="cs-flow" id="flow-pages"></div>
+  </section>
+
+  <!-- Card close-up -->
+  <section class="cs-section" id="s-card" aria-labelledby="h-card" data-nav="The freelancer card">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-card">A small card carrying big decisions</h2>
+      <p class="cs-body">The card is where a client decides whether to look closer. What it shows was based on client interviews.</p>
+    </div>
+    <div class="cs-card-grid">
+      <figure class="cs-figure">
+        <div class="cs-plate">
+          <div class="cs-anatomy"><div class="cs-anatomy__card" id="anatomy">
+            <img src="/upwork-browse/img/card-visual.webp" width="297" height="268" alt="Visual freelancer card for Ahmed Z., Book Design: a work sample image, profile photo, name, speciality, rate of 37 dollars an hour, 436 jobs, 100 percent job success, a boost icon and a save heart.">
+          </div></div>
+        </div>
+        <figcaption class="cs-caption">Visual freelancer card</figcaption>
+      </figure>
+      <div class="cs-parts" id="parts" role="group" aria-label="Card anatomy"></div>
+    </div>
+  </section>
+
+  <!-- Non-visual pages -->
+  <section class="cs-section" id="s-nv" aria-labelledby="h-nv" data-nav="Non-visual pages">
+    <div class="cs-row">
+      <div class="cs-stack">
+        <h2 class="cs-h2" id="h-nv">Non-Visual Category Pages</h2>
+        <p class="cs-body">Below is the design for an L1 Page for non-visual category - These were Freelancers who were deemed to “not need” a visual card for their profile cards.</p>
+        <p class="cs-body">I did not agree with this decision - to have Freelancers without visual sections for the cards. My preference was:</p>
+        <ol class="cs-body cs-list">
+          <li>All cards should have a visual background so they look similar for consistency and</li>
+          <li>It would allow freelancers to add personality to their cards regardless of their fields</li>
+        </ol>
+      </div>
+      <div>
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Card type" data-group="variants"></div>
+        <figure class="cs-figure">
+          <div class="cs-plate cs-compare"><img id="variant-img" alt=""></div>
+          <figcaption class="cs-caption" id="variant-cap"></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="cs-wfs cs-wfs--spaced" data-wf="nv">
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="nvl1" aria-label="Show the non-visual L1 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb"><i></i></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__cards is-diff"><i></i><i></i><i></i><i></i><i></i><span class="cs-wf__num">1</span></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid cs-wf__grid--people is-diff"><i></i><i></i><i></i><i></i><span class="cs-wf__num">2</span></span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid is-diff"><i></i><i></i><i></i><i></i><span class="cs-wf__num">3</span></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L1 · Admin &amp; Customer Support</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>Subcategory cards without icons.</li>
+          <li><b>2</b>Non-visual freelancer cards: larger photo and key skills.</li>
+          <li><b>3</b>Visual cards kept for projects.</li>
+        </ol>
+      </div>
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="nvl2" aria-label="Show the non-visual L2 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb is-diff"><i></i><i></i><span class="cs-wf__num">1</span></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__cards"><i></i><i></i><i></i><i></i><i></i></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid cs-wf__grid--people"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L2 · Data Entry &amp; Transcription Services</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>The hierarchy is shown by the breadcrumb, as on visual pages.</li>
+        </ol>
+      </div>
+      <div class="cs-stack">
+        <button type="button" class="cs-wf" data-go="nvl3" aria-label="Show the non-visual L3 page in the flow below">
+          <span class="cs-wf__page">
+            <span class="cs-wf__nav"></span>
+            <span class="cs-wf__hdr">
+              <span class="cs-wf__crumb is-diff"><i></i><i></i><i></i><span class="cs-wf__num">1</span></span>
+              <span class="cs-wf__title"></span><span class="cs-wf__text"></span>
+              <span class="cs-wf__none is-diff"><span class="cs-wf__num">2</span></span>
+            </span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid cs-wf__grid--people"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__label"></span><span class="cs-wf__grid"><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__chips"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cs-wf__foot"></span>
+          </span>
+          <span class="cs-wf__name">L3 · Data Entry</span>
+        </button>
+        <ol class="cs-wf__diffs">
+          <li><b>1</b>Breadcrumb three steps deep.</li>
+          <li><b>2</b>No category cards.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="cs-flow" id="flow-nv"></div>
+  </section>
+
+  <!-- Testing -->
+  <section class="cs-section" id="s-test" aria-labelledby="h-test" data-nav="Testing the concepts">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-test">Two concepts, put in front of clients</h2>
+      <p class="cs-body">I led two concepts into testing. Concept 1 used visual cards everywhere, like the Design &amp; Creative pages. Concept 2 mixed visual and non-visual pages, like the Admin &amp; Customer Support pages above.</p>
+      <p class="cs-body">Working with our UX researcher, I put both concepts in front of <strong>10 clients</strong>: 5 with previous freelancer experience and 5 without.</p>
+    </div>
+    <div class="cs-research">
+      <div class="cs-stack">
+        <h3 class="cs-h3">What I wanted to learn</h3>
+        <ul class="cs-small cs-list">
+          <li>Usability of the Universal Browse designs</li>
+          <li>Does the design help users achieve their goals?</li>
+          <li>Usefulness for logged-in and logged-out users</li>
+        </ul>
+      </div>
+      <div class="cs-stack">
+        <h3 class="cs-h3">Tasks clients were given</h3>
+        <ul class="cs-small cs-list">
+          <li>You want to look at the available talent in Design &amp; Creative. Where would you start?</li>
+          <li>What happens after you click on a talent tile?</li>
+          <li>You are looking for a designer who could do a quick video call with you. Where would you go?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- L2 & L3 headers -->
+  <section class="cs-section" id="s-l23" aria-labelledby="h-l23" data-nav="L2 &amp; L3 headers">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-l23">L2 &amp; L3 Pages</h2>
+      <p class="cs-body">The only real difference in L2 and L3 page designs was the header section where we had Breadcrumbs to signal a deeper hierarchy for the users. This was done in the way shown below.</p>
+    </div>
+    <div class="cs-row">
+      <figure class="cs-figure">
+        <div class="cs-plate cs-headers">
+          <img src="/upwork-browse/img/hdr-l2.webp" width="1482" height="247" alt="L2 header for Video and Animation with a two-step breadcrumb and L3 category cards.">
+          <img src="/upwork-browse/img/hdr-l3.webp" width="1482" height="216" alt="L3 header for Motion Graphics with a three-step breadcrumb.">
+        </div>
+        <figcaption class="cs-caption">L2 header, Video &amp; Animation · L3 header, Motion Graphics</figcaption>
+      </figure>
+      <div></div>
+    </div>
+    <p class="cs-figtitle cs-variants-title">Header color variations, Web, Mobile &amp; Software Development</p>
+    <div class="cs-variants">
+      <div class="cs-plate"><img src="/upwork-browse/img/p-hdr-v1.webp" width="1600" height="890" alt="Web, Mobile and Software Development header on a dark green background, with browse more categories cards."></div>
+      <div class="cs-plate"><img src="/upwork-browse/img/p-hdr-v2.webp" width="1600" height="890" alt="The same header on a blue background."></div>
+      <div class="cs-plate"><img src="/upwork-browse/img/p-hdr-v3.webp" width="1600" height="890" alt="The same header on an olive background."></div>
+    </div>
+  </section>
+
+  <!-- Profile preview -->
+  <section class="cs-section" id="s-preview" aria-labelledby="h-preview" data-nav="Profile preview">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-preview">Profile Preview</h2>
+      <p class="cs-body">At any point in the browsing if the client clicked on a Freelancer they were interested in, it would open a quick preview pane where they could dive deeper into the profile.</p>
+      <p class="cs-body">This was done because we realized that the Cards had very little info compared to the full profile, so we wanted to bridge the two extremes.</p>
+    </div>
+    <div class="cs-flow">
+      <div class="cs-flow__bar"><p class="cs-flow__hint">Try it: click any freelancer card to open the preview pane. Close it with the button or Escape.</p></div>
+      <div class="cs-flow__viewport cs-flow__viewport--auto">
+        <div class="cs-row" data-shot="preview">
+          <figure class="cs-figure">
+            <div class="cs-plate">
+              <div class="cs-shot cs-stage" id="stage">
+                <img src="/upwork-browse/img/p-preview-bg.webp" width="1600" height="1383" alt="Data Entry browse page with a row of top-rated freelancer cards.">
+                <div class="cs-scrim" aria-hidden="true"></div>
+                <div class="cs-pane" id="pane" role="region" aria-label="Profile preview pane">
+                  <img src="/upwork-browse/img/p-pane.webp" width="926" height="1383" alt="Profile preview pane for Sandra N.: rate, location, skills, feedback summary, recent reviews and a work snapshot.">
+                </div>
+                <button type="button" class="cs-close" id="close" hidden>Close preview</button>
+              </div>
+            </div>
+            <figcaption class="cs-caption">Profile preview pane, opened from a Data Entry browse page</figcaption>
+          </figure>
+          <ol class="cs-anno" aria-label="My notes on the profile preview"></ol>
+        </div>
+      </div>
+    </div>
+    <div class="cs-row cs-row--spaced" data-shot="profile">
+      <figure class="cs-figure">
+        <div class="cs-plate"><div class="cs-shot"><img src="/upwork-browse/img/p-profile.webp" width="1600" height="4655" alt="The full freelancer profile page for Sandra N.: profile header, work history, portfolio, skills, testimonials, employment history and footer."></div></div>
+        <figcaption class="cs-caption">Full profile page, owned by another team</figcaption>
+      </figure>
+      <ol class="cs-anno" aria-label="My notes on the full profile"></ol>
+    </div>
+    <div class="cs-result">
+      <h3 class="cs-h3">The result</h3>
+      <p>The hypothesis ended up being supported as successful sessions with a Preview Profile outpaced those without a Preview, and the feature stayed.</p>
+    </div>
+  </section>
+
+  <!-- Mobile -->
+  <section class="cs-section" id="s-mobile" aria-labelledby="h-mobile" data-nav="Mobile design">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-mobile">Mobile Design</h2>
+      <p class="cs-body">Mobile was quickly catching up as a priority for the design team. As such our focus was to make the card information visible for clients and not overwhelm them. In fact the desktop card design was based on Mobile first strategy adopted a long time ago.</p>
+    </div>
+    <div class="cs-mobile">
+      <div class="cs-stack">
+        <p class="cs-figtitle" id="mflow-cap"></p>
+        <div class="cs-phone"><div class="cs-phone__screen" id="mflow-screen" tabindex="0" aria-label="Mobile prototype screen, scrollable"><div class="cs-shot" id="mflow-shot"><img id="mflow-img" alt=""></div></div></div>
+      </div>
+      <div class="cs-mobile__side">
+        <div class="cs-stack">
+          <p class="cs-flow__hint">This phone is clickable. Tap a highlighted area to move through the app: open the menu, choose Categories, then Design &amp; Creative, and drill down from there. Scroll inside the screen to see each page.</p>
+          <div class="cs-toggle" role="group" aria-label="Mobile screen" id="mflow-tabs"></div>
+        </div>
+        <div class="cs-wfs cs-wfs--mobile" data-wf="mobile">
+          <div class="cs-stack">
+            <button type="button" class="cs-wf" data-go="m-l1" aria-label="Show the mobile L1 page in the phone">
+              <span class="cs-wf__page cs-mwf">
+                <span class="cs-mwf__bar"><i></i><i></i><i></i></span>
+                <span class="cs-mwf__hdr">
+                  <span class="cs-mwf__crumb is-diff"><i></i><span class="cs-wf__num">1</span></span>
+                  <span class="cs-mwf__title"><i></i><i></i></span>
+                  <span class="cs-mwf__lines"><i></i><i></i><i></i></span>
+                  <span class="cs-mwf__btn"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--cards is-diff"><span class="cs-mwf__track"><i></i><i></i></span><span class="cs-wf__num">2</span></span>
+                </span>
+                <span class="cs-mwf__body">
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                </span>
+              </span>
+              <span class="cs-wf__name">L1 · Design &amp; Creative</span>
+            </button>
+            <ol class="cs-wf__diffs"><li><b>1</b>One-step breadcrumb.</li><li><b>2</b>Subcategory cards scroll sideways.</li></ol>
+          </div>
+          <div class="cs-stack">
+            <button type="button" class="cs-wf" data-go="m-l2" aria-label="Show the mobile L2 page in the phone">
+              <span class="cs-wf__page cs-mwf">
+                <span class="cs-mwf__bar"><i></i><i></i><i></i></span>
+                <span class="cs-mwf__hdr">
+                  <span class="cs-mwf__crumb is-diff"><i></i><i></i><span class="cs-wf__num">1</span></span>
+                  <span class="cs-mwf__title"><i></i><i></i></span>
+                  <span class="cs-mwf__lines"><i></i><i></i><i></i></span>
+                  <span class="cs-mwf__btn"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--chips is-diff"><span class="cs-mwf__track"><i></i><i></i><i></i></span><span class="cs-wf__num">2</span></span>
+                </span>
+                <span class="cs-mwf__body">
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                </span>
+              </span>
+              <span class="cs-wf__name">L2 · Video &amp; Animation</span>
+            </button>
+            <ol class="cs-wf__diffs"><li><b>1</b>Two-step breadcrumb.</li><li><b>2</b>L3 categories as compact chips.</li></ol>
+          </div>
+          <div class="cs-stack">
+            <button type="button" class="cs-wf" data-go="m-l3" aria-label="Show the mobile L3 page in the phone">
+              <span class="cs-wf__page cs-mwf">
+                <span class="cs-mwf__bar"><i></i><i></i><i></i></span>
+                <span class="cs-mwf__hdr">
+                  <span class="cs-mwf__crumb is-diff"><i></i><i></i><i></i><span class="cs-wf__num">1</span></span>
+                  <span class="cs-mwf__title"><i></i><i></i></span>
+                  <span class="cs-mwf__lines"><i></i><i></i><i></i></span>
+                  <span class="cs-mwf__btn"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--none is-diff"><span class="cs-wf__num">2</span></span>
+                </span>
+                <span class="cs-mwf__body">
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                  <span class="cs-mwf__label"></span>
+                  <span class="cs-mwf__strip cs-mwf__strip--people"><span class="cs-mwf__track"><i></i><i></i></span></span>
+                </span>
+              </span>
+              <span class="cs-wf__name">L3 · Motion Graphics</span>
+            </button>
+            <ol class="cs-wf__diffs"><li><b>1</b>Three-step breadcrumb.</li><li><b>2</b>No category chips.</li></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="cs-bottom" aria-label="Case study navigation">
+    <a class="cs-back" href="/#projects">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Case Studies
+    </a>
+  </nav>
+</main>
+
+<script>
+const MODES = [
+  { title: 'Search relies on Recall', text: 'The client has to be aware AND know the keywords they want.' },
+  { title: 'Browse relies on Recognition', text: 'Recognition is easier than recall. Clients who can’t name the skill can still spot the right talent and work when they see it. This is the route the browse pages I led were built for.' },
+  { title: 'Recommendations rely on Intelligent Suggestions', text: 'Upwork does the finding, using what it knows about the client, and suggests talent and ideas clients may not even be aware of.' },
+];
+const LEVELS = [
+  { label: 'Level 1 · Category', image: '/upwork-browse/img/hdr-l1.webp', width: 1482, height: 246, cap: 'Level 1 page header, Design & Creative',
+    alt: 'Level 1 page header for Design and Creative: a one-step breadcrumb, the title, and subcategory cards.',
+    intro: 'Design & Creative, at the top of the hierarchy.',
+    notes: [[19.5, 20, 'One step in', 'The breadcrumb holds only the category, so the client knows they are at the top.'],
+            [39.6, 55, 'Subcategory cards', 'Each card steps down a level, to a subcategory page like Video & Animation.']] },
+  { label: 'Level 2 · Subcategory', image: '/upwork-browse/img/hdr-l2.webp', width: 1482, height: 247, cap: 'Level 2 page header, Video & Animation',
+    alt: 'Level 2 page header for Video and Animation: a two-step breadcrumb, the title, and skill cards.',
+    intro: 'Video & Animation, one level down.',
+    notes: [[27.2, 20, 'Two steps in', 'The breadcrumb grows to Design & Creative › Video & Animation. It is the main signal that the client has gone deeper.'],
+            [39.5, 55, 'Same cards, next level', 'The card pattern carries over from Level 1, now leading to skills like Motion Graphics.']] },
+  { label: 'Level 3 · Skill', image: '/upwork-browse/img/hdr-l3.webp', width: 1482, height: 216, cap: 'Level 3 page header, Motion Graphics',
+    alt: 'Level 3 page header for Motion Graphics: a three-step breadcrumb, the title and a description, with no cards.',
+    intro: 'Motion Graphics, the bottom of the hierarchy.',
+    notes: [[33.5, 23, 'Three steps in', 'The client can climb back to any level in one click.'],
+            [80, 48, 'No more cards', 'There is nothing further down, so the cards fall away and the page goes straight to freelancers.']] },
+];
+const VARIANTS = [
+  { label: 'Visual card', image: '/upwork-browse/img/card-visual.webp', width: 297, height: 268, cap: 'Visual freelancer card', alt: 'Visual card: work sample on top, then profile and key numbers.' },
+  { label: 'Non-visual card', image: '/upwork-browse/img/card-nonvisual.webp', width: 292, height: 320, cap: 'Non-visual freelancer card: larger profile photo and key skills', alt: 'Non-visual card for the same freelancer: a larger round profile photo, Top Rated Plus badge, title, key numbers and four skill tags.' },
+];
+const PARTS = [
+  [-9, 32, 'Work first', 'The freelancer’s work examples lead the card.'],
+  [-9, 70, 'Who they are', 'Profile photo, name and keywords.'],
+  [-9, 89, 'Key numbers', 'Rate, total jobs completed and Job Success.'],
+  [109, 89, 'Boost signal', 'Shows the freelancer paid to advertise themselves.'],
+  [109, 70, 'Save for later', 'Favorite a freelancer and come back to them.'],
+];
+// My notes from the prototype, pinned at the height (share of the design) where each one points.
+const NOTES = {
+  l1: [
+    [0.0068, 'This was the Universal Header Section common across all pages, shown on an L1 Page.'],
+    [0.0446, 'The Subcategory Nav Cards were there to let Clients browse through top Subcategories within a Category.'],
+    [0.0923, 'The First section would contain the top subcategory within the Category, and the top 4 Freelancers in that Subcategory. The visual cards displayed the Freelancer’s work examples followed by their profile pic, name, keywords, and key numbers.'],
+    [0.1837, 'This was an old variation of the card we wanted to display for visual comparison. Ultimately we went with the top card style which had more info.'],
+    [0.2896, 'The ‘See All Freelancers’ link would take them to all Freelancers within that subcategory. This assumed interest in that subcategory.'],
+    [0.4007, 'The Consultation was a new business engagement Upwork had started - which was less than a “Hire” to a smaller extent for smaller jobs.'],
+    [0.4904, 'This section gave clients another chance to look at various subcategories if they had missed it at the top, or wanted to see again.'],
+    [0.5646, 'An alternative way of attracting Freelancers was to post a Job and let the Freelancers Bid. So here we invited clients to do that.'],
+    [0.6389, 'The last section of cards included a random assortment of freelancers from less popular categories.'],
+    [0.733, 'The Card Design itself included key numbers like Freelancer Rate, Total Jobs Completed, Job Success Percent, Boost Signal (where Freelancers paid to advertise themselves), and ability to save / favorite a Freelancer for later. These were based on Client interviews.'],
+    [0.8825, 'We added a browse more categories section at the end of the page to enable horizontal movement across categories without leaving the page.'],
+    [0.9554, 'Finally the footer section was owned by the marketing and brand team.'],
+  ],
+  l2: [
+    [0.0075, 'This was the L2 Page Design.'],
+    [0.0491, 'The key way to denote the L2 page was the breadcrumbs, in addition to the recent user interaction that lead them to this page.'],
+    [0.1091, 'The same logic for Displaying L3 categories was used here, as for L2 categories on L1 pages. This drill down approach was taken to enable users to browse 800+ categories of jobs just using visual info and logic.'],
+  ],
+  l3: [
+    [0.0074, 'Finally this was the L3 Page Design.'],
+    [0.0487, 'The breadcrumbs would denote to the user that they were on a L3 page, deeper into the hierarchy of the category they started with.'],
+    [0.1011, 'As this was the final page in the drilled down hierarchy, a significantly more amount of content would be focused on the category itself e.g. Motion graphics, as opposed to various rows of subcategories.'],
+    [0.3022, 'Some of the real estate would still be focused on related L3 categories, as there tends to be a large overlap between categories and projects are not always clean. To help users find related projects other L3 categories were shown.'],
+  ],
+  nvl1: [
+    [0.0549, 'Design of the L1 Pages for the Non-Visual category. This was another version of the section presented without Icons for each subcategory, because it would take considerable effort to find and present icons for each of the hundreds of subcategories we had.'],
+    [0.1672, 'The Non-visual cards had the option of having more information, viz. a slightly larger profile image, and key skills selected by the Freelancer. The rest of the page structure would be the same as above.'],
+    [0.3007, 'Here is one concept of the Visual cards for a Non-Visual category. But this was focused on a particular project rather than a Freelancer.'],
+  ],
+  nvl2: [[0.0541, 'The hierarchy denoted by the breadcrumbs.']],
+  nvl3: [],
+  preview: [[0.03, 'This is the Profile Preview where we selected only the most important factors on the Freelancer’s profile, thus saving users time in making their decision.']],
+  profile: [[0.0368, 'This Full Profile page, managed by another team with its own Roadmap, felt to me way too big, and overwhelming with information.\nThey didn’t share the goal of ‘Conversion to a Successful Session from Browse Pages’.\nTo address this, we found an alternative by adding a Profile Preview as shown above.\nThe hypothesis ended up being supported as successful sessions with a Preview Profile outpaced those without a Preview, and the feature stayed.']],
+};
+// Clickable pages. Hotspots are percentages of the design: [left, top, width, height, target, label].
+const PAGES = {
+  l1: { tab: 'L1 · Design & Creative', cap: 'L1 page, Design & Creative', img: 'p-l1', w: 1600, h: 5185,
+    alt: 'L1 category page for Design and Creative: universal header, subcategory cards, top freelancers, projects, consultants, browse categories, post a job, more talent, browse more categories and footer.',
+    hot: [[51.6, 4.51, 9.6, 2.31, 'l2', 'Go to the L2 page, Video & Animation']] },
+  l2: { tab: 'L2 · Video & Animation', cap: 'L2 page, Video & Animation', img: 'p-l2', w: 1600, h: 4711,
+    alt: 'L2 page for Video and Animation: breadcrumb header with L3 category cards, then rows of Video Editing, Video Production and 2D Animation freelancers and projects.',
+    hot: [[82.9, 5.73, 9.6, 2.46, 'l3', 'Go to the L3 page, Motion Graphics'], [9, 4.67, 6.9, 0.68, 'l1', 'Back to the L1 page, Design & Creative']] },
+  l3: { tab: 'L3 · Motion Graphics', cap: 'L3 page, Motion Graphics', img: 'p-l3', w: 1600, h: 4756,
+    alt: 'L3 page for Motion Graphics: three-step breadcrumb header without category cards, Motion Graphics freelancers and projects, related L3 rows and talent.',
+    hot: [[9, 4.63, 6.9, 0.67, 'l1', 'Back to the L1 page, Design & Creative'], [16.9, 4.63, 6.9, 0.67, 'l2', 'Back to the L2 page, Video & Animation']] },
+  nvl1: { tab: 'L1 · Admin & Customer Support', cap: 'Non-visual L1 page, Admin & Customer Support', img: 'p-nv-l1', w: 1600, h: 5432,
+    alt: 'Non-visual L1 page for Admin and Customer Support: header without subcategory icons, non-visual freelancer cards with larger photos and skills, Transcription projects and consultants.',
+    hot: [[70.1, 5.01, 10.8, 1.8, 'nvl2', 'Go to the L2 page, Data Entry & Transcription Services']] },
+  nvl2: { tab: 'L2 · Data Entry & Transcription', cap: 'Non-visual L2 page, Data Entry & Transcription Services', img: 'p-nv-l2', w: 1600, h: 5203,
+    alt: 'Non-visual L2 page for Data Entry and Transcription Services, with breadcrumbs, non-visual freelancer cards and projects.',
+    hot: [[70.1, 6.0, 10.8, 1.92, 'nvl3', 'Go to the L3 page, Data Entry'], [9, 5.07, 10.1, 0.62, 'nvl1', 'Back to the L1 page, Admin & Customer Support']] },
+  nvl3: { tab: 'L3 · Data Entry', cap: 'Non-visual L3 page, Data Entry', img: 'p-nv-l3', w: 1600, h: 5097,
+    alt: 'Non-visual L3 page for Data Entry, with a three-step breadcrumb, freelancers, projects and consultants.',
+    hot: [[9, 5.18, 10.1, 0.63, 'nvl1', 'Back to the L1 page, Admin & Customer Support'], [20.4, 5.18, 13.1, 0.63, 'nvl2', 'Back to the L2 page, Data Entry & Transcription Services']] },
+  'm-dash': { tab: 'Dashboard', cap: 'Mobile client dashboard', img: 'm-dash', w: 373, h: 810, alt: 'Mobile client dashboard with Your Postings and Post a Job.',
+    hot: [[2, 1.2, 11, 4.4, 'm-menu', 'Open the menu']] },
+  'm-menu': { tab: 'Menu', cap: 'Mobile navigation menu', img: 'm-menu', w: 373, h: 810, alt: 'Mobile navigation menu: Jobs, Talent, Categories, Reports, Messages, Help and more.',
+    hot: [[4, 31.5, 92, 4, 'm-cats', 'Open Categories'], [2, 1.2, 11, 4.4, 'm-dash', 'Close the menu']] },
+  'm-cats': { tab: 'Categories', cap: 'Mobile menu, Categories open', img: 'm-cats', w: 373, h: 1200, alt: 'Mobile menu with Categories expanded, listing every category.',
+    hot: [[8, 27.8, 60, 2.8, 'm-l1', 'Go to Design & Creative'], [2, 0.8, 11, 3, 'm-dash', 'Close the menu']] },
+  'm-l1': { tab: 'L1', cap: 'Mobile L1 page, Design & Creative', img: 'm-l1', w: 378, h: 7251, alt: 'Mobile L1 page for Design and Creative with sideways-scrolling subcategory cards and rows of freelancers.',
+    hot: [[57, 5.05, 42, 0.85, 'm-l2', 'Go to Video & Animation']] },
+  'm-l2': { tab: 'L2', cap: 'Mobile L2 page, Video & Animation', img: 'm-l2', w: 378, h: 7017, alt: 'Mobile L2 page for Video and Animation with L3 category chips and rows of freelancers.',
+    hot: [[69.6, 5.15, 30, 0.7, 'm-l3', 'Go to Motion Graphics'], [14, 0.91, 30, 0.46, 'm-l1', 'Back to Design & Creative']] },
+  'm-l3': { tab: 'L3', cap: 'Mobile L3 page, Motion Graphics', img: 'm-l3', w: 379, h: 6907, alt: 'Mobile L3 page for Motion Graphics with a three-step breadcrumb and rows of freelancers.',
+    hot: [[15, 0.9, 30, 0.46, 'm-l1', 'Back to Design & Creative'], [51.5, 0.9, 31, 0.46, 'm-l2', 'Back to Video & Animation']] },
+};
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const el = (tag, props = {}, html = '') => Object.assign(document.createElement(tag), props, html ? { innerHTML: html } : {});
+const press = (list, i) => list.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+const noteHTML = (i, title, text) => `<span class="cs-note__num">${i + 1}</span><span>${title ? `<strong>${esc(title)}</strong>` : ''}${text.split('\n').map(esc).join('<br><br>')}</span>`;
+const SVG = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+function toggle(group, items, onSelect, start = 0) {
+  const buttons = items.map((it, i) => {
+    const b = el('button', { type: 'button', textContent: it.label });
+    b.addEventListener('click', () => { press(buttons, i); onSelect(it, i); });
+    group.append(b);
+    return b;
+  });
+  press(buttons, start); onSelect(items[start], start);
+  return buttons;
+}
+function show(id, it) {
+  Object.assign(document.getElementById(`${id}-img`), { src: it.image, width: it.width, height: it.height, alt: it.alt });
+  document.getElementById(`${id}-cap`).textContent = it.cap;
+}
+
+// Breadcrumbs above each section, using the navigator's names
+document.querySelectorAll('section[data-nav]').forEach((s) => {
+  s.prepend(el('p', { className: 'cs-crumb' }, `<span>Upwork Browse</span><span>${esc(s.dataset.nav)}</span>`));
+});
+
+// Three ways
+const modeButtons = [...document.querySelectorAll('.cs-mode')];
+const paths = [...document.querySelectorAll('.cs-modes__lines path')];
+function pickMode(i) {
+  press(modeButtons, i);
+  paths.forEach((p) => p.classList.toggle('is-on', Number(p.dataset.mode) === i));
+  document.getElementById('mode-title').textContent = MODES[i].title;
+  document.getElementById('mode-text').textContent = MODES[i].text;
+}
+modeButtons.forEach((b, i) => b.addEventListener('click', () => pickMode(i)));
+pickMode(1);
+
+// Levels
+const hdr = document.getElementById('hdr'), levelNotes = document.getElementById('level-notes');
+toggle(document.querySelector('[data-group="levels"]'), LEVELS, (it, li) => {
+  show('level', it);
+  document.querySelectorAll('.cs-tree__row').forEach((r) => r.classList.toggle('is-on', Number(r.dataset.level) === li + 1));
+  hdr.querySelectorAll('.cs-marker').forEach((m) => m.remove());
+  levelNotes.innerHTML = `<p class="cs-body"><strong>${esc(it.intro)}</strong></p>`;
+  const ms = [], ns = [];
+  it.notes.forEach(([x, y, title, text], i) => {
+    const m = el('button', { type: 'button', className: 'cs-marker', textContent: i + 1 });
+    Object.assign(m.style, { left: `${x}%`, top: `${y}%` });
+    m.setAttribute('aria-label', `${i + 1}: ${title}`);
+    const n = el('button', { type: 'button', className: 'cs-note' }, noteHTML(i, title, text));
+    const pick = () => { press(ms, i); press(ns, i); };
+    m.addEventListener('click', pick); n.addEventListener('click', pick);
+    hdr.append(m); levelNotes.append(n); ms.push(m); ns.push(n);
+  });
+  press(ms, -1); press(ns, -1);
+});
+toggle(document.querySelector('[data-group="variants"]'), VARIANTS, (it) => show('variant', it));
+
+// Card anatomy
+const anatomy = document.getElementById('anatomy'), partsEl = document.getElementById('parts');
+const pm = [], pn = [];
+PARTS.forEach(([x, y, title, text], i) => {
+  const m = el('button', { type: 'button', className: 'cs-marker', textContent: i + 1 });
+  Object.assign(m.style, { left: `${x}%`, top: `${y}%` });
+  m.setAttribute('aria-label', `${i + 1}: ${title}`);
+  anatomy.append(m); pm.push(m);
+  const n = el('button', { type: 'button', className: 'cs-note' }, noteHTML(i, title, text));
+  partsEl.append(n); pn.push(n);
+  const pick = () => { press(pm, i); press(pn, i); };
+  m.addEventListener('click', pick); n.addEventListener('click', pick);
+});
+press(pm, -1); press(pn, -1);
+
+// Pinned notes beside a design, joined by leader lines
+const live = new Map();
+function pinNotes(row, data) {
+  const shot = row.querySelector('.cs-shot'), list = row.querySelector('.cs-anno'), img = shot.querySelector(':scope > img');
+  shot.querySelectorAll('.cs-marker--edge').forEach((m) => m.remove());
+  list.innerHTML = '';
+  const svg = document.createElementNS(SVG, 'svg'); svg.classList.add('cs-leaders'); svg.setAttribute('aria-hidden', 'true');
+  list.append(svg);
+  if (!data.length) list.append(el('li', { className: 'cs-anno__empty' }, 'No notes on this page in my presentation.'));
+  const items = data.map(([y, text], i) => {
+    const li = el('li', { className: 'cs-note' }, noteHTML(i, '', text));
+    const mk = el('span', { className: 'cs-marker cs-marker--edge', textContent: i + 1 });
+    mk.setAttribute('aria-hidden', 'true'); mk.style.top = `${y * 100}%`;
+    shot.append(mk); list.append(li);
+    const g = document.createElementNS(SVG, 'g'); svg.append(g);
+    const on = (v) => { li.classList.toggle('is-on', v); mk.classList.toggle('is-on', v); g.classList.toggle('is-on', v); };
+    li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
+    return { y, li, g };
+  });
+  live.set(row, { img, list, svg, items });
+  layout();
+}
+function layout() {
+  live.forEach(({ img, list, svg, items }) => {
+    if (!img.offsetHeight) return;
+    const top0 = list.getBoundingClientRect().top;
+    const imgTop = img.getBoundingClientRect().top - top0, h = img.offsetHeight;
+    const gutter = svg.getBoundingClientRect().width;
+    let floor = 0;
+    items.forEach(({ y, li, g }) => {
+      const anchor = imgTop + y * h;
+      const top = Math.max(anchor - 14, floor);
+      li.style.top = `${top}px`;
+      floor = top + li.offsetHeight + 8;
+      const ny = top + 22;
+      g.innerHTML = `<path d="M0 ${anchor} L${gutter * 0.5} ${anchor} L${gutter * 0.85} ${ny} L${gutter} ${ny}"/><circle cx="0" cy="${anchor}" r="4"/>`;
+    });
+    const minH = Math.max(floor, imgTop + h);
+    list.style.minHeight = `${minH}px`; svg.setAttribute('height', minH);
+  });
+}
+document.querySelectorAll('[data-shot]').forEach((row) => pinNotes(row, NOTES[row.dataset.shot]));
+
+// Clickable flows
+function hotspots(shot, page, go) {
+  shot.querySelectorAll('.cs-hot').forEach((h) => h.remove());
+  page.hot.forEach(([x, y, w, h, to, label]) => {
+    const b = el('button', { type: 'button', className: 'cs-hot', title: label });
+    b.setAttribute('aria-label', label);
+    Object.assign(b.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
+    b.addEventListener('click', () => go(to, true));
+    shot.append(b);
+  });
+}
+function buildFlow(root, ids, hint, wfKey) {
+  root.innerHTML = `
+    <div class="cs-flow__bar"><p class="cs-flow__hint">${esc(hint)}</p><div class="cs-toggle" role="group" aria-label="Pages in this flow"></div></div>
+    <div class="cs-flow__viewport" tabindex="0" aria-label="Clickable page, scrollable">
+      <div class="cs-row">
+        <figure class="cs-figure"><div class="cs-plate"><div class="cs-shot"><img alt=""></div></div><figcaption class="cs-caption"></figcaption></figure>
+        <ol class="cs-anno" aria-label="My notes on this page"></ol>
+      </div>
+    </div>`;
+  const row = root.querySelector('.cs-row'), shot = root.querySelector('.cs-shot'), img = shot.querySelector('img');
+  const cap = root.querySelector('.cs-caption'), vp = root.querySelector('.cs-flow__viewport');
+  const wfs = [...document.querySelectorAll(`[data-wf="${wfKey}"] .cs-wf`)];
+  const tabs = ids.map((id) => {
+    const b = el('button', { type: 'button', textContent: PAGES[id].tab });
+    b.addEventListener('click', () => go(id, false));
+    root.querySelector('.cs-toggle').append(b);
+    return b;
+  });
+  function go(id, fromHot) {
+    const p = PAGES[id];
+    Object.assign(img, { src: `/upwork-browse/img/${p.img}.webp`, width: p.w, height: p.h, alt: p.alt });
+    cap.textContent = p.cap;
+    press(tabs, ids.indexOf(id));
+    wfs.forEach((w) => w.setAttribute('aria-pressed', String(w.dataset.go === id)));
+    hotspots(shot, p, go);
+    pinNotes(row, NOTES[id]);
+    vp.scrollTop = 0;
+    if (fromHot) root.querySelector('.cs-hot')?.focus({ preventScroll: true });
+  }
+  img.addEventListener('load', layout);
+  wfs.forEach((w) => w.addEventListener('click', () => { go(w.dataset.go, false); root.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }));
+  go(ids[0], false);
+}
+buildFlow(document.getElementById('flow-pages'), ['l1', 'l2', 'l3'],
+  'This is a clickable flow. Click a highlighted card to go one level deeper, or a highlighted breadcrumb to go back. Scroll inside the frame to see the whole page and my notes.', 'pages');
+buildFlow(document.getElementById('flow-nv'), ['nvl1', 'nvl2', 'nvl3'],
+  'This is a clickable flow. Click a highlighted card to go one level deeper, or a highlighted breadcrumb to go back. Scroll inside the frame to see the whole page.', 'nv');
+
+// Mobile flow inside the phone
+(function () {
+  const ids = ['m-dash', 'm-menu', 'm-cats', 'm-l1', 'm-l2', 'm-l3'];
+  const shot = document.getElementById('mflow-shot'), img = document.getElementById('mflow-img');
+  const screen = document.getElementById('mflow-screen'), cap = document.getElementById('mflow-cap');
+  const wfs = [...document.querySelectorAll('[data-wf="mobile"] .cs-wf')];
+  const tabs = ids.map((id) => {
+    const b = el('button', { type: 'button', textContent: PAGES[id].tab });
+    b.addEventListener('click', () => go(id));
+    document.getElementById('mflow-tabs').append(b);
+    return b;
+  });
+  function go(id) {
+    const p = PAGES[id];
+    Object.assign(img, { src: `/upwork-browse/img/${p.img}.webp`, width: p.w, height: p.h, alt: p.alt });
+    cap.textContent = p.cap;
+    press(tabs, ids.indexOf(id));
+    wfs.forEach((w) => w.setAttribute('aria-pressed', String(w.dataset.go === id)));
+    hotspots(shot, p, go);
+    screen.scrollTop = 0;
+  }
+  wfs.forEach((w) => w.addEventListener('click', () => go(w.dataset.go)));
+  go('m-dash');
+})();
+
+// Profile preview: click a card to open the pane
+(function () {
+  const stage = document.getElementById('stage'), close = document.getElementById('close');
+  const cards = [[7.25, 41.2, 20, 24.6], [29.1, 41.2, 20, 24.6], [51, 41.2, 20, 24.6], [72.9, 41.2, 20, 24.6]];
+  let last = null;
+  cards.forEach(([x, y, w, h], i) => {
+    const b = el('button', { type: 'button', className: 'cs-hot', title: 'Open the profile preview' });
+    b.setAttribute('aria-label', `Open the profile preview from freelancer card ${i + 1}`);
+    b.setAttribute('aria-controls', 'pane');
+    Object.assign(b.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
+    b.addEventListener('click', () => { last = b; setOpen(true); });
+    stage.append(b);
+  });
+  function setOpen(open) {
+    stage.classList.toggle('is-open', open);
+    close.hidden = !open;
+    (open ? close : last)?.focus({ preventScroll: true });
+  }
+  close.addEventListener('click', () => setOpen(false));
+  stage.addEventListener('keydown', (e) => { if (e.key === 'Escape' && stage.classList.contains('is-open')) setOpen(false); });
+})();
+
+addEventListener('load', layout);
+addEventListener('resize', layout);
+document.querySelectorAll('.cs-shot img').forEach((im) => im.addEventListener('load', layout));
+
+// Section navigator
+const navTargets = [...document.querySelectorAll('[data-nav]')];
+const navList = document.getElementById('scrollnav'), fill = document.getElementById('scrollfill');
+const navLinks = navTargets.map((t) => {
+  const a = el('a', { href: `#${t.id}` }, `<span class="cs-scrollnav__label">${esc(t.dataset.nav)}</span><span class="cs-scrollnav__tick" aria-hidden="true"></span>`);
+  a.addEventListener('click', (e) => { e.preventDefault(); t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); history.replaceState(null, '', `#${t.id}`); });
+  const li = el('li'); li.append(a); navList.append(li);
+  return a;
+});
+function onScroll() {
+  const line = innerHeight * 0.35;
+  let cur = 0;
+  navTargets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) cur = i; });
+  navLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
+  const max = document.documentElement.scrollHeight - innerHeight;
+  fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

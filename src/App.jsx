@@ -33,6 +33,7 @@ function App() {
             <Route path="/publications" element={<PublicationsPage />} />
             <Route path="/cv" element={<CVPage />} />
             <Route path="/case-study/yonder-ai" element={<ExternalCaseStudy path="/case-study/yonder-ai" file="/yonder-ai/case-study-hosted.html" />} />
+            <Route path="/case-study/upwork-browse" element={<ExternalCaseStudy path="/case-study/upwork-browse" file="/upwork-browse/case-study.html" />} />
             <Route path="/case-study/:slug" element={<CaseStudyPage />} />
             <Route path="/admin" element={<AdminLogin />} />
           </Routes>

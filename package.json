@@ -7,7 +7,7 @@
     "dev": "vite --port 5174",
     "dev:server": "node server/index.js",
     "dev:full": "concurrently \"npm run dev\" \"npm run dev:server\"",
-    "prebuild": "node -e \"const fs=require('fs');['caseStudies','hero','projects','publications','recommendations'].forEach(f=>fs.copyFileSync('server/data/'+f+'.json','public/'+f+'.json'))\"",
+    "prebuild": "node -e \"const fs=require('fs');['caseStudies','hero','projects','publications','recommendations'].forEach(f=>fs.copyFileSync('server/data/'+f+'.json','public/'+f+'.json'));fs.copyFileSync('src/index.css','public/upwork-browse/portfolio.css')\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

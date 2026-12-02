@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: guided input</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file, UCM-43472 Response Clarity: "Problem to solve" (Current State, Future State) and
+// "Selector Transformation". ?state=before renders the current state as a static comparison.
+const state = new URLSearchParams(location.search).get('state') === 'before' ? 'before' : 'after';
+const GOALS = ['Launching a new product', 'Driving trial', 'Re-engaging lapsed buyers', 'Building brand awareness', 'Growing loyalty', 'Something else'];
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+
+function before() {
+  panel.clear();
+  panel.user('can you help me create a media plan?');
+  panel.out('<p>I’ll guide you through building your media plan step by step. First up: What is the main business goal you’re trying to achieve? Some examples: launching a new product, driving trial, re-engaging lapsed buyers, building brand awareness, or growing loyalty.</p>', { helpful: true });
+  // The current state is a reference, not a demo: nothing here responds.
+  document.body.inert = true;
+  document.body.setAttribute('aria-label', 'Current state, static comparison');
+}
+
+async function after() {
+  panel.clear();
+  panel.setBusy(true);
+  panel.user('help me create a media plan');
+  const l = panel.loader();
+  await iaWait(900);
+  l.done();
+  panel.steps('3 steps completed');
+  panel.out('<p>I’ll guide you through building your media plan step by step.</p><p>First, what is the main business goal you’re trying to achieve?</p>');
+  panel.choices(GOALS, async (goal) => {
+    if (goal === 'Something else') {
+      panel.setBusy(false);
+      panel.textarea.focus();
+      return;
+    }
+    await iaWait(400);
+    panel.loader('Analyzing...');
+  });
+  panel.setBusy(false);
+}
+
+panel.onSubmit = (text) => { panel.user(text); panel.setBusy(true); panel.loader('Analyzing...'); };
+panel.onNew = () => (state === 'before' ? before() : after());
+state === 'before' ? before() : after();
+</script>
+</body>
+</html>

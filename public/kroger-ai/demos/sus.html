@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: usability survey options</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file, UCM-47801 Assistant SUS: options A (modal, labelled scale), B (inline, 1–5) and
+// C (modal, 1–5). ?option=a | b | c
+const option = ['b', 'c'].includes(new URLSearchParams(location.search).get('option')) ? new URLSearchParams(location.search).get('option') : 'a';
+const ITEMS = ['The Insights Assistant is easy to use', 'Insights Assistant’s capabilities meet my needs'];
+const LABELS = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+
+function welcome() {
+  panel.welcome({
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
+    hint: 'You can ask me things like',
+    prompts: ['How were sales for the last [X] weeks for Y brand?', 'What is driving Y brand’s sales performance over the last [X] weeks?', 'How did Y brand perform vs the commodity in the last [X] weeks?'],
+  });
+}
+
+function scale(i) {
+  return `<fieldset class="ia-q"><legend class="ia-q__label">${ITEMS[i]}</legend>
+    <div class="ia-scale">${[1, 2, 3, 4, 5].map((n) => `<button type="button" aria-pressed="false" aria-label="${n}, ${LABELS[n - 1]}">${n}</button>`).join('')}</div>
+    <div class="ia-scale__ends" aria-hidden="true"><span>Strongly disagree</span><span>Strongly agree</span></div></fieldset>`;
+}
+function radios(i) {
+  return `<fieldset class="ia-q"><legend class="ia-q__label">${ITEMS[i]}</legend><div class="ia-radios">
+    ${LABELS.map((l, n) => `<label class="ia-radio"><input type="radio" name="sus${i}" value="${n + 1}"><span>${l}</span></label>`).join('')}</div></fieldset>`;
+}
+function wireScales(root, onDone) {
+  root.querySelectorAll('.ia-scale').forEach((g) => g.querySelectorAll('button').forEach((b, _, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if ([...root.querySelectorAll('.ia-scale')].every((s) => s.querySelector('[aria-pressed="true"]'))) onDone?.();
+  })));
+}
+
+function modal(body) {
+  const back = iaEl('div', 'ia-backdrop');
+  back.innerHTML = `<form class="ia-modal" role="dialog" aria-modal="true" aria-labelledby="sus-title">
+    <div class="ia-card__head"><h2 class="ia-modal__title" id="sus-title">Help us improve our Insights Assistant</h2>
+      <button type="button" class="ia-ib ia-ib--xs ia-ib--supportive" data-close aria-label="Close">${iaIcon('close')}</button></div>
+    ${body}
+    <div class="ia-card__foot"><button type="submit" class="ia-btn ia-btn--primary">Submit</button></div></form>`;
+  const behind = (on) => panel.panel.querySelectorAll(':scope > :not(.ia-backdrop)').forEach((e) => { e.inert = on; });
+  const done = (sent) => { back.remove(); behind(false); if (sent) panel.announce('Feedback sent'); panel.trigger?.focus(); };
+  back.querySelector('[data-close]').addEventListener('click', () => done(false));
+  back.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); done(true); });
+  back.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(false); });
+  wireScales(back);
+  panel.panel.append(back); behind(true);
+  back.querySelector('input, .ia-scale button').focus();
+}
+
+function inline() {
+  const card = iaEl('div', 'ia-sus-inline');
+  card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'Help us improve our Insights Assistant');
+  card.innerHTML = `<button type="button" class="ia-ib ia-ib--xs ia-ib--supportive ia-survey__close" aria-label="Close">${iaIcon('close')}</button>${scale(0)}${scale(1)}`;
+  const field = panel.form.querySelector('.ia-field');
+  const restore = () => { card.remove(); field.hidden = false; };
+  card.querySelector('.ia-survey__close').addEventListener('click', () => { restore(); panel.textarea.focus(); });
+  wireScales(card, () => { card.innerHTML = `<p class="ia-thanks" role="status">${iaIcon('checkmark-filled')}<span>Thanks for your feedback!</span></p>`; setTimeout(restore, 1600); });
+  field.hidden = true;
+  panel.form.prepend(card);
+}
+
+function render() {
+  panel.panel.querySelector('.ia-backdrop')?.remove();
+  panel.panel.querySelectorAll('[inert]').forEach((e) => { e.inert = false; });
+  panel.form.querySelector('.ia-sus-inline')?.remove(); panel.form.querySelector('.ia-field').hidden = false;
+  panel.clear(); welcome();
+  if (option === 'a') modal(radios(0) + radios(1));
+  else if (option === 'c') modal(scale(0) + scale(1));
+  else inline();
+}
+panel.onNew = render;
+render();
+</script>
+</body>
+</html>

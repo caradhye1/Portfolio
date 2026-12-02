@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: trust signals in a beta</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file: UCM-54103 Beta Badge (Option 1, Option 2, Design Draft), UCM-54104 Unlimited Questions
+// Note (Idea 2; Demo 1 and Demo 3) and the AI Disclaimer tooltip (MVP, Disclaimer Ideation).
+// ?badge=1 (shipped) | 2   ?note=shipped | idea2
+const q = new URLSearchParams(location.search);
+const badge = q.get('badge') === '2' ? '2' : '1';
+const note = q.get('note') === 'idea2' ? 'idea2' : 'shipped';
+const panel = new IAPanel(document.body, { badge: badge === '1' ? 'Beta' : '' });
+if (badge === '2') panel.panel.querySelector('.ia-title').insertAdjacentHTML('beforeend', '<span class="ia-beta-text">(BETA)</span>');
+
+function welcome() {
+  panel.welcome({
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
+    hint: 'You can ask me things like',
+    prompts: ['How were sales for the last [X] weeks for Y brand?', 'What is driving Y brand’s sales performance over the last [X] weeks?', 'How did Y brand perform vs the commodity in the last [X] weeks?'],
+  });
+}
+
+function shippedNote() {
+  const n = iaEl('div', 'ia-access');
+  const id = 'access-body';
+  n.innerHTML = `
+    <div class="ia-access__row">${iaIcon('info-outline')}<span>You’re in a free access period</span>
+      <button type="button" class="ia-link" aria-expanded="false" aria-controls="${id}">Show more</button></div>
+    <p class="ia-access__body" id="${id}" hidden>Stratum AI is currently in Beta for approximately four weeks, and some features may not work as expected. You can ask unlimited questions, though usage limits may change based on your subscription tier in the future. Insights Assistant supports analysis at the Commodity, Sub-Commodity, and Sub-Department levels only; UPC, Division, and Household Segmentation data are not currently available.</p>`;
+  const b = n.querySelector('button'), body = n.querySelector('p');
+  b.addEventListener('click', () => {
+    const open = body.hidden;
+    body.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show less' : 'Show more';
+  });
+  return n;
+}
+
+function idea2Note() {
+  const n = iaEl('div', 'ia-status-note');
+  n.innerHTML = `
+    <button type="button" class="ia-status-note__toggle" aria-expanded="false">${iaIcon('info-outline')}<span>Current Status Note</span></button>
+    <ol class="ia-status-note__list">
+      <li><strong>Beta duration</strong>This is a BETA launch lasting ~4 weeks - Some features might not work as expected.</li>
+      <li><strong>Questions</strong>Currently you have Unlimited Questions you can ask the AI, which may change in the future depending on your Tier.</li>
+      <li><strong>Supported analysis</strong>Insights Assistant currently supports Commodity, Sub-Commodity, and Sub-Department level analysis only. UPC, Division, and Household Segmentation data are not available to the AI.</li>
+    </ol>`;
+  const t = n.querySelector('button');
+  t.addEventListener('click', () => { const open = !n.classList.contains('is-open'); n.classList.toggle('is-open', open); t.setAttribute('aria-expanded', String(open)); });
+  return n;
+}
+
+function render() {
+  panel.form.querySelector('.ia-access, .ia-status-note')?.remove();
+  panel.clear(); welcome();
+  panel.form.prepend(note === 'idea2' ? idea2Note() : shippedNote());
+}
+panel.onNew = render;
+render();
+</script>
+</body>
+</html>

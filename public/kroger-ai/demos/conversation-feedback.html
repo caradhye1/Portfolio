@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: rating the conversation</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file, UCM-47799 Conversation Feedback: "v0.1 - Old" (the three-step survey) and "Design"
+// (Session Rating). ?view=survey shows v0.1; the default is the shipped session rating.
+const view = new URLSearchParams(location.search).get('view') === 'survey' ? 'survey' : 'session';
+const QUESTION = 'What are my underperforming ad groups?';
+const ANSWER = `
+  <p><strong>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</strong></p>
+  <p>Underperforming Ad Groups:</p>
+  <ul>
+    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
+    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
+    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
+  </ul>
+  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
+  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
+
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+
+// Shipped: one question, three faces, above the input
+function sessionRating() {
+  const card = iaEl('div', 'ia-rating');
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', 'Rate this conversation');
+  card.innerHTML = `
+    <div class="ia-card__head"><span>How is Insights Assistant doing this conversation?</span>
+      <button type="button" class="ia-ib ia-ib--xs ia-ib--supportive" data-close aria-label="Close">${iaIcon('close')}</button></div>
+    <div class="ia-rating__faces">
+      <button type="button" class="ia-face" aria-label="Poor">${iaIcon('emoji-poor')}</button>
+      <button type="button" class="ia-face" aria-label="Okay">${iaIcon('emoji-okay')}</button>
+      <button type="button" class="ia-face" aria-label="Great">${iaIcon('emoji-great')}</button>
+    </div>`;
+  card.querySelector('[data-close]').addEventListener('click', () => { card.remove(); panel.textarea.focus(); });
+  card.querySelectorAll('.ia-face').forEach((f) => f.addEventListener('click', () => {
+    card.innerHTML = `<p class="ia-thanks" role="status">${iaIcon('checkmark-filled')}<span>Thanks for your feedback!</span></p>`;
+  }));
+  panel.form.prepend(card);
+}
+
+// v0.1: a three-step survey that took over the whole panel
+const STEPS = [
+  { q: 'Were you able to accomplish your task with Insights Assistant?', type: 'radio', options: ['Yes, completely', 'Mostly', 'Partially', 'Somewhat', 'No, not at all'], next: 'Next' },
+  { q: 'What could we do to improve your Insights Assistant experience?', hint: 'Please select your top three choices', type: 'checkbox', options: ['Planning my campaign', 'Activating my campaign', 'Monitor campaign delivery', 'Analyzing results and deciding next steps', 'Other'], next: 'Next' },
+  { q: 'Do you have any other feedback on your Insights Assistant experience?', type: 'text', next: 'Finish' },
+];
+function survey() {
+  const s = iaEl('div', 'ia-survey');
+  s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Insights Assistant survey');
+  const behind = (on) => panel.panel.querySelectorAll(':scope > :not(.ia-survey)').forEach((e) => { e.inert = on; });
+  const end = () => { s.remove(); behind(false); panel.trigger?.focus(); };
+  let step = 0;
+  function show() {
+    const st = STEPS[step];
+    if (!st) {
+      s.innerHTML = `<button type="button" class="ia-ib ia-ib--xs ia-ib--supportive ia-survey__close" aria-label="Close">${iaIcon('close')}</button>
+        <p class="ia-survey__done" role="status">${iaIcon('checkmark-filled')}<span>Thanks for your input!</span></p>
+        <div class="ia-survey__foot"><div class="ia-progress" aria-hidden="true"><span style="transform:scaleX(1)"></span></div></div>`;
+      s.querySelector('.ia-survey__close').addEventListener('click', end);
+      s.querySelector('.ia-survey__close').focus();
+      return;
+    }
+    const id = `q${step}`;
+    const body = st.type === 'text'
+      ? `<textarea class="ia-note-field" id="${id}" maxlength="1000" placeholder="I think that..." aria-labelledby="${id}-q"></textarea><span class="ia-count" aria-live="polite">0/1000</span>`
+      : st.options.map((o, i) => `<label class="ia-option"><input type="${st.type}" name="${id}" value="${i}"><span>${o}</span></label>`).join('');
+    s.innerHTML = `
+      <button type="button" class="ia-ib ia-ib--xs ia-ib--supportive ia-survey__close" aria-label="Close">${iaIcon('close')}</button>
+      <h2 class="ia-survey__q" id="${id}-q">${st.q}</h2>${st.hint ? `<p class="ia-survey__hint">${st.hint}</p>` : ''}
+      <fieldset class="ia-survey__body" aria-labelledby="${id}-q">${body}</fieldset>
+      <div class="ia-survey__foot">
+        <div class="ia-progress" role="progressbar" aria-label="Survey progress" aria-valuemin="1" aria-valuemax="${STEPS.length}" aria-valuenow="${step + 1}"><span style="transform:scaleX(${(step + 1) / (STEPS.length + 1)})"></span></div>
+        <button type="button" class="ia-btn ia-btn--primary" data-next ${st.type === 'text' ? '' : 'disabled'}>${st.next}</button>
+      </div>`;
+    const next = s.querySelector('[data-next]');
+    s.querySelector('.ia-survey__close').addEventListener('click', end);
+    next.addEventListener('click', () => { step += 1; show(); });
+    if (st.type === 'checkbox') {
+      s.addEventListener('change', function cap() {
+        const boxes = [...s.querySelectorAll('input[type="checkbox"]')];
+        const n = boxes.filter((b) => b.checked).length;
+        boxes.forEach((b) => { b.disabled = !b.checked && n >= 3; });
+        next.disabled = n === 0;
+      });
+    } else if (st.type === 'radio') {
+      s.addEventListener('change', () => { next.disabled = false; }, { once: true });
+    } else {
+      const t = s.querySelector('textarea'), count = s.querySelector('.ia-count');
+      t.addEventListener('input', () => { count.textContent = `${t.value.length}/1000`; });
+    }
+    s.querySelector('input, textarea')?.focus({ preventScroll: true });
+  }
+  panel.panel.append(s);
+  behind(true);
+  show();
+}
+
+function render() {
+  panel.panel.querySelector('.ia-survey')?.remove();
+  panel.panel.querySelectorAll('[inert]').forEach((e) => { e.inert = false; });
+  panel.form.querySelector('.ia-rating')?.remove();
+  panel.clear(); panel.user(QUESTION); panel.out(ANSWER, { helpful: true }); panel.body.scrollTop = 0;
+  view === 'survey' ? survey() : sessionRating();
+}
+panel.onNew = render;
+panel.onSubmit = async (q) => {
+  panel.setBusy(true); panel.user(q);
+  const l = panel.loader(); await iaWait(1200); l.done();
+  panel.out(ANSWER, { helpful: true }); panel.setBusy(false);
+};
+render();
+</script>
+</body>
+</html>

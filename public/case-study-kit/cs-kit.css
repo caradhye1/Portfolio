@@ -1,0 +1,157 @@
+/* Case-study kit: shared layout for the hosted case-study pages (Upwork Browse, Kroger AI).
+   System: Portfolio. Every value is a token from src/index.css (served as /case-study-kit/portfolio.css)
+   or one of the PROPOSED --cs-* tokens below. Pages add their own tokens and components after this file. */
+
+/* PROPOSED kit tokens. The portfolio token layer has no radius, duration or width tokens yet.
+   Radius values match what the site ships (CaseStudy.css 8px/12px, .btn-primary 160px); duration is DESIGN.md §5. */
+:root {
+  --cs-radius-sm: 8px;
+  --cs-radius-md: 12px;
+  --cs-radius-pill: 160px;
+  --cs-duration: 180ms;
+  --cs-duration-slow: 260ms;
+  --cs-easing: ease;
+  --cs-content: 1792px;
+  --cs-gutter: var(--space-7);
+  --cs-notes: 340px;
+  --cs-prose: 760px;
+  --cs-measure: 960px;
+  --cs-marker: 28px;
+  --cs-target: 44px;
+  --cs-leader-dash: 3 4;
+  --cs-focus: 2px solid var(--color-accent-blue-hover);
+}
+@media (prefers-reduced-motion: reduce) { :root { --cs-duration: 0.01ms; --cs-duration-slow: 0.01ms; } }
+
+body { background: var(--color-bg); color: var(--color-text); }
+:focus-visible { outline: var(--cs-focus); outline-offset: var(--space-1); }
+.cs-wrap { max-width: calc(var(--cs-content) + var(--space-7) * 2); margin: 0 auto; padding: 0 var(--space-7) var(--space-8); }
+
+/* ── Type: heading, body and metadata are always three different sizes ── */
+.cs-h1 { font-size: var(--text-4xl); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+.cs-h2 { font-size: var(--text-3xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; max-width: var(--cs-prose); }
+.cs-h3 { font-size: var(--text-lg); line-height: 1.3; font-weight: 600; }
+.cs-h3--lg { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.02em; }
+.cs-lede { font-size: var(--text-md); line-height: 1.55; color: var(--color-text-light); max-width: var(--cs-prose); }
+.cs-body { font-size: var(--text-base); line-height: 1.65; color: var(--color-text-light); max-width: var(--cs-prose); }
+.cs-body strong, .cs-lede strong { color: var(--color-text); font-weight: 600; }
+.cs-small { font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); }
+.cs-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.cs-list { padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.cs-hl { background: var(--color-accent-yellow); color: var(--color-text); padding: 0 var(--space-1); border-radius: var(--space-1); }
+
+/* ── Navigation ── */
+.cs-back { display: inline-flex; align-items: center; gap: var(--space-2); margin: var(--space-5) 0 0 calc(var(--space-2) * -1); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
+.cs-back:hover { background: var(--color-bg-cream); color: var(--color-text); }
+.cs-back:active { background: var(--color-bg-cream2); }
+
+/* Breadcrumb above each section, matching the section navigator */
+.cs-crumb { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-crumb span + span::before { content: "›"; margin-right: var(--space-2); }
+.cs-crumb span:last-child { color: var(--color-text); font-weight: 500; }
+
+/* ── Hero ── */
+.cs-hero { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding-top: var(--space-7); }
+#s-top { padding-bottom: var(--space-9); }
+.cs-hero__text { display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; }
+.cs-hero .cs-plate img { border-radius: var(--cs-hero-corner); }
+.cs-meta { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+.cs-meta div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4); }
+.cs-meta dt { font-size: var(--text-sm); color: var(--color-text-light); }
+.cs-meta dd { font-size: var(--text-base); line-height: 1.5; }
+
+/* ── Sections ── */
+.cs-section { padding: var(--space-9) 0; border-top: 1px solid var(--color-border); }
+.cs-section__head { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-7); }
+.cs-quote { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--color-border-dark); max-width: var(--cs-prose); }
+.cs-quote p { font-size: var(--text-xl); line-height: 1.5; font-weight: 500; color: var(--color-text); }
+.cs-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cs-notes); gap: var(--cs-gutter); align-items: start; }
+.cs-row--spaced { margin-top: var(--space-8); }
+
+/* ── Product frames: a quiet tint around every Upwork screen; the screen itself is unchanged.
+      Product names are set in mono so they read as the product, not as my writing. ── */
+.cs-figure { margin: 0; display: flex; flex-direction: column; }
+.cs-figure > .cs-caption, .cs-figtitle { order: -1; margin: 0 0 var(--space-3); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.4; color: var(--color-text-light); }
+.cs-plate { position: relative; background: var(--color-bg-cream2); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); padding: var(--space-4); }
+.cs-plate img { display: block; width: 100%; height: auto; border-radius: var(--cs-radius-sm); }
+.cs-shot { position: relative; }
+
+/* ── My layer: yellow. Bubbles on a design only show while you hover or focus it ── */
+.cs-toggle { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.cs-toggle button { min-height: var(--cs-target); padding: 0 var(--space-4); border-radius: var(--cs-radius-pill); border: 1px solid var(--color-border); background: var(--color-bg); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
+.cs-toggle button:hover { border-color: var(--color-border-dark); color: var(--color-text); }
+.cs-toggle button:active { background: var(--color-bg-cream); }
+.cs-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-toggle button[aria-pressed="true"] { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); color: var(--color-text); }
+.cs-toggle--gap { margin-bottom: var(--space-4); }
+
+.cs-marker { position: absolute; width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); border: 2px solid var(--color-bg-dark); background: var(--color-accent-yellow); color: var(--color-text); font-size: var(--text-xs); font-weight: 700; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration) var(--cs-easing), transform var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-plate:hover .cs-marker, .cs-plate:focus-within .cs-marker, .cs-marker.is-on, .cs-marker[aria-pressed="true"] { opacity: 1; pointer-events: auto; }
+.cs-marker:hover { transform: translate(-50%, -50%) scale(1.12); }
+.cs-marker:active { transform: translate(-50%, -50%) scale(1); }
+.cs-marker:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-marker.is-on, .cs-marker[aria-pressed="true"] { background: var(--color-bg-dark); color: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
+.cs-marker--edge { left: auto; right: var(--space-3); transform: translateY(-50%); }
+.cs-marker--edge:hover { transform: translateY(-50%) scale(1.12); }
+.cs-marker--edge:active { transform: translateY(-50%); }
+
+.cs-note { display: grid; grid-template-columns: var(--cs-marker) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--cs-radius-md); border: 1px solid transparent; background: none; text-align: left; font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-note strong { display: block; margin-bottom: var(--space-1); font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
+.cs-note__num { width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); background: var(--color-accent-yellow); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: 700; color: var(--color-text); }
+.cs-note:hover, .cs-note.is-on { background: var(--color-bg-cream); }
+.cs-note:active { background: var(--color-bg-cream2); }
+.cs-note:disabled { opacity: 0.5; cursor: not-allowed; }
+.cs-note[aria-pressed="true"] { background: var(--color-accent-yellow-light); border-color: var(--color-accent-yellow); }
+
+/* Notes pinned beside a design at the height of the part they describe */
+.cs-anno { position: relative; list-style: none; }
+.cs-anno .cs-note { position: absolute; left: 0; right: 0; }
+.cs-leaders { position: absolute; top: 0; left: calc(var(--cs-gutter) * -1); width: var(--cs-gutter); height: 100%; overflow: visible; pointer-events: none; }
+.cs-leaders path { fill: none; stroke: var(--color-text-light); stroke-width: 1; stroke-dasharray: var(--cs-leader-dash); transition: stroke var(--cs-duration) var(--cs-easing); }
+.cs-leaders circle { fill: var(--color-accent-yellow); stroke: var(--color-bg-dark); stroke-width: 1; }
+.cs-leaders .is-on path { stroke: var(--color-text); stroke-dasharray: none; }
+.cs-anno__empty { font-size: var(--text-sm); color: var(--color-text-light); }
+
+/* Closing statement and the bottom navigation */
+.cs-result { margin-top: var(--space-8); padding: var(--space-6) var(--space-7); border-radius: var(--cs-radius-md); background: var(--color-accent-yellow-light); display: flex; flex-direction: column; gap: var(--space-3); max-width: var(--cs-measure); }
+.cs-result p { font-size: var(--text-xl); line-height: 1.45; font-weight: 500; color: var(--color-text); }
+.cs-bottom { display: flex; justify-content: space-between; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+
+/* Section navigator: ticks beside a progress rail; section names appear on hover or keyboard focus */
+.cs-scrollnav { position: fixed; top: 50%; right: var(--space-3); z-index: 10; transform: translateY(-50%); display: none; }
+.cs-scrollnav__panel { display: flex; align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); border: 1px solid transparent; border-radius: var(--cs-radius-md); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav:hover .cs-scrollnav__panel, .cs-scrollnav:focus-within .cs-scrollnav__panel { background: var(--color-bg); border-color: var(--color-border); }
+.cs-scrollnav ol { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.cs-scrollnav a { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); min-height: var(--space-6); padding: 0 var(--space-1) 0 var(--space-3); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); color: var(--color-text-light); white-space: nowrap; transition: color var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav__label { display: none; }
+.cs-scrollnav:hover .cs-scrollnav__label, .cs-scrollnav:focus-within .cs-scrollnav__label { display: inline; }
+.cs-scrollnav:not(:hover):not(:focus-within) a { padding-left: var(--space-1); }
+.cs-scrollnav__tick { flex: none; width: var(--space-3); height: 2px; border-radius: var(--cs-radius-pill); background: var(--color-text-light); opacity: 0.45; transition: opacity var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
+.cs-scrollnav a:hover { color: var(--color-text); background: var(--color-bg-cream); }
+.cs-scrollnav a:hover .cs-scrollnav__tick { opacity: 1; }
+.cs-scrollnav a:active { background: var(--color-bg-cream2); }
+.cs-scrollnav a[aria-current="true"] { color: var(--color-text); font-weight: 600; }
+.cs-scrollnav a[aria-current="true"] .cs-scrollnav__tick { width: var(--space-5); opacity: 1; background: var(--color-text); }
+.cs-scrollnav__rail { position: relative; flex: none; width: 2px; border-radius: var(--cs-radius-pill); background: var(--color-border); overflow: hidden; }
+.cs-scrollnav__fill { position: absolute; inset: 0; background: var(--color-accent-yellow); transform-origin: top; transform: scaleY(0); }
+@media (min-width: 1100px) { .cs-scrollnav { display: block; } }
+
+/* Below 768px the page is not designed to work: say so instead */
+.cs-narrow { display: none; }
+
+@media (min-width: 1700px) {
+  :root { --cs-notes: 400px; --cs-gutter: var(--space-8); }
+  .cs-wrap { padding: 0 var(--space-8) var(--space-8); }
+  .cs-note { font-size: var(--text-base); }
+}
+@media (max-width: 1100px) {
+  :root { --cs-notes: 230px; --cs-gutter: var(--space-6); }
+  .cs-wrap { padding: 0 var(--space-5) var(--space-7); }
+  .cs-hero { grid-template-columns: minmax(0, 1fr); }
+  .cs-note { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  .cs-note strong { font-size: var(--text-sm); }
+}
+@media (max-width: 767px) {
+  .cs-wrap, .cs-scrollnav { display: none; }
+  .cs-narrow { display: flex; flex-direction: column; gap: var(--space-4); justify-content: center; min-height: 100vh; padding: var(--space-6) var(--space-5); }
+}

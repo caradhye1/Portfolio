@@ -6,87 +6,26 @@
 <title>Upwork Browse Case Study</title>
 <meta name="description" content="How I led the design of Upwork's browse experience, and the reasoning behind each decision.">
 <!-- Portfolio design system: Geist and the tokens in src/index.css. -->
-<link rel="stylesheet" href="/upwork-browse/portfolio.css">
+<link rel="stylesheet" href="/case-study-kit/portfolio.css">
+<link rel="stylesheet" href="/case-study-kit/cs-kit.css">
 <style>
-/* PROPOSED page tokens. The portfolio token layer has no radius, duration or width tokens yet.
-   Radius values match what the site ships (CaseStudy.css 8px/12px, .btn-primary 160px); duration is DESIGN.md §5. */
+/* Upwork-only tokens and components. The shared layout comes from /case-study-kit/cs-kit.css. */
 :root {
-  --cs-radius-sm: 8px;
-  --cs-radius-md: 12px;
   --cs-radius-device: 36px;
-  --cs-radius-pill: 160px;
-  --cs-duration: 180ms;
-  --cs-duration-slow: 260ms;
-  --cs-easing: ease;
-  --cs-content: 1792px;
-  --cs-gutter: var(--space-7);
-  --cs-notes: 340px;
-  --cs-prose: 760px;
-  --cs-measure: 960px;
-  --cs-marker: 28px;
   --cs-card-max: 420px;
   --cs-compare-min: 380px;
   --cs-compare-img: 320px;
-  --cs-target: 44px;
   --cs-tree-min: 600px;
   --cs-wire: 2px;
   --cs-wire-on: 3px;
-  --cs-leader-dash: 3 4;
   --cs-flow-h: 82vh;
   --cs-phone-w: 375px;
   --cs-phone-h: 720px;
   --cs-pane-w: 57.9%;
   --cs-scrim-opacity: 0.45;
-  --cs-focus: 2px solid var(--color-accent-blue-hover);
   /* The hero frame's own rounded corners, as a share of its width / height (Figma frame, 1600 × 1072 crop). */
   --cs-hero-corner: 4.7% / 7%;
 }
-@media (prefers-reduced-motion: reduce) { :root { --cs-duration: 0.01ms; --cs-duration-slow: 0.01ms; } }
-
-body { background: var(--color-bg); color: var(--color-text); }
-:focus-visible { outline: var(--cs-focus); outline-offset: var(--space-1); }
-.cs-wrap { max-width: calc(var(--cs-content) + var(--space-7) * 2); margin: 0 auto; padding: 0 var(--space-7) var(--space-8); }
-
-/* ── Type: heading, body and metadata are always three different sizes ── */
-.cs-h1 { font-size: var(--text-4xl); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-.cs-h2 { font-size: var(--text-3xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; max-width: var(--cs-prose); }
-.cs-h3 { font-size: var(--text-lg); line-height: 1.3; font-weight: 600; }
-.cs-h3--lg { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.02em; }
-.cs-lede { font-size: var(--text-md); line-height: 1.55; color: var(--color-text-light); max-width: var(--cs-prose); }
-.cs-body { font-size: var(--text-base); line-height: 1.65; color: var(--color-text-light); max-width: var(--cs-prose); }
-.cs-body strong, .cs-lede strong { color: var(--color-text); font-weight: 600; }
-.cs-small { font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); }
-.cs-stack { display: flex; flex-direction: column; gap: var(--space-4); }
-.cs-list { padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
-.cs-hl { background: var(--color-accent-yellow); color: var(--color-text); padding: 0 var(--space-1); border-radius: var(--space-1); }
-
-/* ── Navigation ── */
-.cs-back { display: inline-flex; align-items: center; gap: var(--space-2); margin: var(--space-5) 0 0 calc(var(--space-2) * -1); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
-.cs-back:hover { background: var(--color-bg-cream); color: var(--color-text); }
-.cs-back:active { background: var(--color-bg-cream2); }
-
-/* Breadcrumb above each section, matching the section navigator */
-.cs-crumb { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--color-text-light); }
-.cs-crumb span + span::before { content: "›"; margin-right: var(--space-2); }
-.cs-crumb span:last-child { color: var(--color-text); font-weight: 500; }
-
-/* ── Hero ── */
-.cs-hero { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding-top: var(--space-7); }
-#s-top { padding-bottom: var(--space-9); }
-.cs-hero__text { display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; }
-.cs-hero .cs-plate img { border-radius: var(--cs-hero-corner); }
-.cs-meta { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
-.cs-meta div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4); }
-.cs-meta dt { font-size: var(--text-sm); color: var(--color-text-light); }
-.cs-meta dd { font-size: var(--text-base); line-height: 1.5; }
-
-/* ── Sections ── */
-.cs-section { padding: var(--space-9) 0; border-top: 1px solid var(--color-border); }
-.cs-section__head { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-7); }
-.cs-quote { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--color-border-dark); max-width: var(--cs-prose); }
-.cs-quote p { font-size: var(--text-xl); line-height: 1.5; font-weight: 500; color: var(--color-text); }
-.cs-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--cs-notes); gap: var(--cs-gutter); align-items: start; }
-.cs-row--spaced { margin-top: var(--space-8); }
 .cs-wfs--spaced { margin-top: var(--space-8); }
 
 /* Approach: approach and vision side by side, focus and principles across the full width */
@@ -145,50 +84,6 @@ body { background: var(--color-bg); color: var(--color-text); }
 .cs-levels-intro { margin: var(--space-3) 0 var(--space-5); }
 .cs-level-notes { display: flex; flex-direction: column; gap: var(--space-1); }
 .cs-level-notes > .cs-body { margin: 0 0 var(--space-3); }
-
-/* ── Product frames: a quiet tint around every Upwork screen; the screen itself is unchanged.
-      Product names are set in mono so they read as the product, not as my writing. ── */
-.cs-figure { margin: 0; display: flex; flex-direction: column; }
-.cs-figure > .cs-caption, .cs-figtitle { order: -1; margin: 0 0 var(--space-3); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.4; color: var(--color-text-light); }
-.cs-plate { position: relative; background: var(--color-bg-cream2); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); padding: var(--space-4); }
-.cs-plate img { display: block; width: 100%; height: auto; border-radius: var(--cs-radius-sm); }
-.cs-shot { position: relative; }
-
-/* ── My layer: yellow. Bubbles on a design only show while you hover or focus it ── */
-.cs-toggle { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
-.cs-toggle button { min-height: var(--cs-target); padding: 0 var(--space-4); border-radius: var(--cs-radius-pill); border: 1px solid var(--color-border); background: var(--color-bg); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
-.cs-toggle button:hover { border-color: var(--color-border-dark); color: var(--color-text); }
-.cs-toggle button:active { background: var(--color-bg-cream); }
-.cs-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
-.cs-toggle button[aria-pressed="true"] { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); color: var(--color-text); }
-.cs-toggle--gap { margin-bottom: var(--space-4); }
-
-.cs-marker { position: absolute; width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); border: 2px solid var(--color-bg-dark); background: var(--color-accent-yellow); color: var(--color-text); font-size: var(--text-xs); font-weight: 700; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration) var(--cs-easing), transform var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
-.cs-plate:hover .cs-marker, .cs-plate:focus-within .cs-marker, .cs-marker.is-on, .cs-marker[aria-pressed="true"] { opacity: 1; pointer-events: auto; }
-.cs-marker:hover { transform: translate(-50%, -50%) scale(1.12); }
-.cs-marker:active { transform: translate(-50%, -50%) scale(1); }
-.cs-marker:disabled { opacity: 0.5; cursor: not-allowed; }
-.cs-marker.is-on, .cs-marker[aria-pressed="true"] { background: var(--color-bg-dark); color: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
-.cs-marker--edge { left: auto; right: var(--space-3); transform: translateY(-50%); }
-.cs-marker--edge:hover { transform: translateY(-50%) scale(1.12); }
-.cs-marker--edge:active { transform: translateY(-50%); }
-
-.cs-note { display: grid; grid-template-columns: var(--cs-marker) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--cs-radius-md); border: 1px solid transparent; background: none; text-align: left; font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-light); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
-.cs-note strong { display: block; margin-bottom: var(--space-1); font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
-.cs-note__num { width: var(--cs-marker); height: var(--cs-marker); border-radius: var(--cs-radius-pill); background: var(--color-accent-yellow); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: 700; color: var(--color-text); }
-.cs-note:hover, .cs-note.is-on { background: var(--color-bg-cream); }
-.cs-note:active { background: var(--color-bg-cream2); }
-.cs-note:disabled { opacity: 0.5; cursor: not-allowed; }
-.cs-note[aria-pressed="true"] { background: var(--color-accent-yellow-light); border-color: var(--color-accent-yellow); }
-
-/* Notes pinned beside a design at the height of the part they describe */
-.cs-anno { position: relative; list-style: none; }
-.cs-anno .cs-note { position: absolute; left: 0; right: 0; }
-.cs-leaders { position: absolute; top: 0; left: calc(var(--cs-gutter) * -1); width: var(--cs-gutter); height: 100%; overflow: visible; pointer-events: none; }
-.cs-leaders path { fill: none; stroke: var(--color-text-light); stroke-width: 1; stroke-dasharray: var(--cs-leader-dash); transition: stroke var(--cs-duration) var(--cs-easing); }
-.cs-leaders circle { fill: var(--color-accent-yellow); stroke: var(--color-bg-dark); stroke-width: 1; }
-.cs-leaders .is-on path { stroke: var(--color-text); stroke-dasharray: none; }
-.cs-anno__empty { font-size: var(--text-sm); color: var(--color-text-light); }
 
 /* ── Clickable flows ── */
 .cs-flow { border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); overflow: hidden; }
@@ -297,45 +192,12 @@ body { background: var(--color-bg); color: var(--color-text); }
 .cs-compare { display: flex; align-items: center; justify-content: center; min-height: var(--cs-compare-min); }
 .cs-compare img { width: auto; max-width: 100%; max-height: var(--cs-compare-img); }
 .cs-research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); margin-top: var(--space-6); max-width: var(--cs-measure); }
-.cs-result { margin-top: var(--space-8); padding: var(--space-6) var(--space-7); border-radius: var(--cs-radius-md); background: var(--color-accent-yellow-light); display: flex; flex-direction: column; gap: var(--space-3); max-width: var(--cs-measure); }
-.cs-result p { font-size: var(--text-xl); line-height: 1.45; font-weight: 500; color: var(--color-text); }
-.cs-bottom { display: flex; justify-content: space-between; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
 
-/* Section navigator: ticks beside a progress rail; section names appear on hover or keyboard focus */
-.cs-scrollnav { position: fixed; top: 50%; right: var(--space-3); z-index: 10; transform: translateY(-50%); display: none; }
-.cs-scrollnav__panel { display: flex; align-items: stretch; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); border: 1px solid transparent; border-radius: var(--cs-radius-md); transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing); }
-.cs-scrollnav:hover .cs-scrollnav__panel, .cs-scrollnav:focus-within .cs-scrollnav__panel { background: var(--color-bg); border-color: var(--color-border); }
-.cs-scrollnav ol { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
-.cs-scrollnav a { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); min-height: var(--space-6); padding: 0 var(--space-1) 0 var(--space-3); border-radius: var(--cs-radius-sm); font-size: var(--text-sm); color: var(--color-text-light); white-space: nowrap; transition: color var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
-.cs-scrollnav__label { display: none; }
-.cs-scrollnav:hover .cs-scrollnav__label, .cs-scrollnav:focus-within .cs-scrollnav__label { display: inline; }
-.cs-scrollnav:not(:hover):not(:focus-within) a { padding-left: var(--space-1); }
-.cs-scrollnav__tick { flex: none; width: var(--space-3); height: 2px; border-radius: var(--cs-radius-pill); background: var(--color-text-light); opacity: 0.45; transition: opacity var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing); }
-.cs-scrollnav a:hover { color: var(--color-text); background: var(--color-bg-cream); }
-.cs-scrollnav a:hover .cs-scrollnav__tick { opacity: 1; }
-.cs-scrollnav a:active { background: var(--color-bg-cream2); }
-.cs-scrollnav a[aria-current="true"] { color: var(--color-text); font-weight: 600; }
-.cs-scrollnav a[aria-current="true"] .cs-scrollnav__tick { width: var(--space-5); opacity: 1; background: var(--color-text); }
-.cs-scrollnav__rail { position: relative; flex: none; width: 2px; border-radius: var(--cs-radius-pill); background: var(--color-border); overflow: hidden; }
-.cs-scrollnav__fill { position: absolute; inset: 0; background: var(--color-accent-yellow); transform-origin: top; transform: scaleY(0); }
-@media (min-width: 1100px) { .cs-scrollnav { display: block; } }
-
-/* Below 768px the page is not designed to work: say so instead */
-.cs-narrow { display: none; }
-
-@media (min-width: 1700px) {
-  :root { --cs-notes: 400px; --cs-gutter: var(--space-8); }
-  .cs-wrap { padding: 0 var(--space-8) var(--space-8); }
-  .cs-note { font-size: var(--text-base); }
-}
 @media (max-width: 1100px) {
-  :root { --cs-notes: 230px; --cs-gutter: var(--space-6); --cs-phone-w: 320px; --cs-phone-h: 620px; }
-  .cs-wrap { padding: 0 var(--space-5) var(--space-7); }
-  .cs-hero, .cs-approach { grid-template-columns: minmax(0, 1fr); }
+  :root { --cs-phone-w: 320px; --cs-phone-h: 620px; }
+  .cs-approach { grid-template-columns: minmax(0, 1fr); }
   .cs-focus { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .cs-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-note { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
-  .cs-note strong { font-size: var(--text-sm); }
   .cs-ia__grid { grid-template-columns: minmax(0, 1fr) auto; }
   .cs-ia__flow { grid-column: 1 / 3; justify-content: center; margin-bottom: var(--space-5); }
   .cs-ia__flow .cs-ia__arrow:last-child { transform: rotate(90deg); }
@@ -345,10 +207,6 @@ body { background: var(--color-bg); color: var(--color-text); }
   .cs-variants { gap: var(--space-3); }
   .cs-anatomy { padding: var(--space-5) var(--space-7); }
   .cs-mobile { gap: var(--space-6); }
-}
-@media (max-width: 767px) {
-  .cs-wrap, .cs-scrollnav { display: none; }
-  .cs-narrow { display: flex; flex-direction: column; gap: var(--space-4); justify-content: center; min-height: 100vh; padding: var(--space-6) var(--space-5); }
 }
 </style>
 </head>
@@ -859,6 +717,7 @@ body { background: var(--color-bg); color: var(--color-text); }
   </nav>
 </main>
 
+<script src="/case-study-kit/cs-kit.js"></script>
 <script>
 const MODES = [
   { title: 'Search relies on Recall', text: 'The client has to be aware AND know the keywords they want.' },
@@ -964,32 +823,9 @@ const PAGES = {
     hot: [[15, 0.9, 30, 0.46, 'm-l1', 'Back to Design & Creative'], [51.5, 0.9, 31, 0.46, 'm-l2', 'Back to Video & Animation']] },
 };
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const el = (tag, props = {}, html = '') => Object.assign(document.createElement(tag), props, html ? { innerHTML: html } : {});
-const press = (list, i) => list.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-const noteHTML = (i, title, text) => `<span class="cs-note__num">${i + 1}</span><span>${title ? `<strong>${esc(title)}</strong>` : ''}${text.split('\n').map(esc).join('<br><br>')}</span>`;
-const SVG = 'http://www.w3.org/2000/svg';
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const EMPTY = 'No notes on this page in my presentation.';
 
-function toggle(group, items, onSelect, start = 0) {
-  const buttons = items.map((it, i) => {
-    const b = el('button', { type: 'button', textContent: it.label });
-    b.addEventListener('click', () => { press(buttons, i); onSelect(it, i); });
-    group.append(b);
-    return b;
-  });
-  press(buttons, start); onSelect(items[start], start);
-  return buttons;
-}
-function show(id, it) {
-  Object.assign(document.getElementById(`${id}-img`), { src: it.image, width: it.width, height: it.height, alt: it.alt });
-  document.getElementById(`${id}-cap`).textContent = it.cap;
-}
-
-// Breadcrumbs above each section, using the navigator's names
-document.querySelectorAll('section[data-nav]').forEach((s) => {
-  s.prepend(el('p', { className: 'cs-crumb' }, `<span>Upwork Browse</span><span>${esc(s.dataset.nav)}</span>`));
-});
+csCrumbs('Upwork Browse');
 
 // Three ways
 const modeButtons = [...document.querySelectorAll('.cs-mode')];
@@ -1039,48 +875,7 @@ PARTS.forEach(([x, y, title, text], i) => {
 });
 press(pm, -1); press(pn, -1);
 
-// Pinned notes beside a design, joined by leader lines
-const live = new Map();
-function pinNotes(row, data) {
-  const shot = row.querySelector('.cs-shot'), list = row.querySelector('.cs-anno'), img = shot.querySelector(':scope > img');
-  shot.querySelectorAll('.cs-marker--edge').forEach((m) => m.remove());
-  list.innerHTML = '';
-  const svg = document.createElementNS(SVG, 'svg'); svg.classList.add('cs-leaders'); svg.setAttribute('aria-hidden', 'true');
-  list.append(svg);
-  if (!data.length) list.append(el('li', { className: 'cs-anno__empty' }, 'No notes on this page in my presentation.'));
-  const items = data.map(([y, text], i) => {
-    const li = el('li', { className: 'cs-note' }, noteHTML(i, '', text));
-    const mk = el('span', { className: 'cs-marker cs-marker--edge', textContent: i + 1 });
-    mk.setAttribute('aria-hidden', 'true'); mk.style.top = `${y * 100}%`;
-    shot.append(mk); list.append(li);
-    const g = document.createElementNS(SVG, 'g'); svg.append(g);
-    const on = (v) => { li.classList.toggle('is-on', v); mk.classList.toggle('is-on', v); g.classList.toggle('is-on', v); };
-    li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
-    return { y, li, g };
-  });
-  live.set(row, { img, list, svg, items });
-  layout();
-}
-function layout() {
-  live.forEach(({ img, list, svg, items }) => {
-    if (!img.offsetHeight) return;
-    const top0 = list.getBoundingClientRect().top;
-    const imgTop = img.getBoundingClientRect().top - top0, h = img.offsetHeight;
-    const gutter = svg.getBoundingClientRect().width;
-    let floor = 0;
-    items.forEach(({ y, li, g }) => {
-      const anchor = imgTop + y * h;
-      const top = Math.max(anchor - 14, floor);
-      li.style.top = `${top}px`;
-      floor = top + li.offsetHeight + 8;
-      const ny = top + 22;
-      g.innerHTML = `<path d="M0 ${anchor} L${gutter * 0.5} ${anchor} L${gutter * 0.85} ${ny} L${gutter} ${ny}"/><circle cx="0" cy="${anchor}" r="4"/>`;
-    });
-    const minH = Math.max(floor, imgTop + h);
-    list.style.minHeight = `${minH}px`; svg.setAttribute('height', minH);
-  });
-}
-document.querySelectorAll('[data-shot]').forEach((row) => pinNotes(row, NOTES[row.dataset.shot]));
+document.querySelectorAll('[data-shot]').forEach((row) => pinNotes(row, NOTES[row.dataset.shot], EMPTY));
 
 // Clickable flows
 function hotspots(shot, page, go) {
@@ -1118,7 +913,7 @@ function buildFlow(root, ids, hint, wfKey) {
     press(tabs, ids.indexOf(id));
     wfs.forEach((w) => w.setAttribute('aria-pressed', String(w.dataset.go === id)));
     hotspots(shot, p, go);
-    pinNotes(row, NOTES[id]);
+    pinNotes(row, NOTES[id], EMPTY);
     vp.scrollTop = 0;
     if (fromHot) root.querySelector('.cs-hot')?.focus({ preventScroll: true });
   }
@@ -1178,29 +973,9 @@ buildFlow(document.getElementById('flow-nv'), ['nvl1', 'nvl2', 'nvl3'],
   stage.addEventListener('keydown', (e) => { if (e.key === 'Escape' && stage.classList.contains('is-open')) setOpen(false); });
 })();
 
-addEventListener('load', layout);
-addEventListener('resize', layout);
 document.querySelectorAll('.cs-shot img').forEach((im) => im.addEventListener('load', layout));
 
-// Section navigator
-const navTargets = [...document.querySelectorAll('[data-nav]')];
-const navList = document.getElementById('scrollnav'), fill = document.getElementById('scrollfill');
-const navLinks = navTargets.map((t) => {
-  const a = el('a', { href: `#${t.id}` }, `<span class="cs-scrollnav__label">${esc(t.dataset.nav)}</span><span class="cs-scrollnav__tick" aria-hidden="true"></span>`);
-  a.addEventListener('click', (e) => { e.preventDefault(); t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); history.replaceState(null, '', `#${t.id}`); });
-  const li = el('li'); li.append(a); navList.append(li);
-  return a;
-});
-function onScroll() {
-  const line = innerHeight * 0.35;
-  let cur = 0;
-  navTargets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) cur = i; });
-  navLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
-  const max = document.documentElement.scrollHeight - innerHeight;
-  fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-}
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+csScrollNav();
 </script>
 </body>
 </html>

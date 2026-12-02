@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: a table inside a reply</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy and table data from the KPM AI file: UCM-42826 Table UI ("Container", Preview) and its Table component.
+// "Label" in the status columns is the design's own placeholder.
+const ROWS = [
+  ['Outlaw April Launch TOA', 'TOA', 'Pulley Salty Snacks…', 'Outlaw Snax', '01/01/2026', '12/31/2026'],
+  ['Outlaw April Launch TOA', 'TOA', 'Pulley Salty Snacks…', 'Outlaw Snax', '01/01/2026', '12/31/2026'],
+  ['WELLS_US_W16_W14_FY25_H…', 'PLA', 'Wells Enterprises Inc', 'Halo Top', '01/01/2026', '03/31/2026'],
+];
+const status = '<span class="ia-status">Label</span>';
+const TABLE = `
+  <div class="ia-table-wrap" role="region" aria-label="Underperforming ad groups, scrolls sideways" tabindex="0">
+    <table class="ia-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Campaign Status</th><th scope="col">Account</th><th scope="col">Brand Name</th><th scope="col">Start Date</th><th scope="col">End Date</th><th scope="col">Status</th></tr></thead>
+      <tbody>${ROWS.map(([name, type, account, brand, start, end]) => `<tr><td class="ia-cell-primary">${name}</td><td>${type}</td><td>${status}</td><td>${account}</td><td>${brand}</td><td>${start}</td><td>${end}</td><td>${status}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+const ANSWER = `
+  <p><strong>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</strong></p>
+  ${TABLE}
+  <p>Underperforming Ad Groups:</p>
+  <ul>
+    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
+    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
+    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
+  </ul>
+  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
+  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
+const QUESTION = 'What are my underperforming ad groups?';
+
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+function render() { panel.clear(); panel.user(QUESTION); panel.out(ANSWER, { helpful: true }); panel.body.scrollTop = 0; }
+panel.onSubmit = async (q) => {
+  panel.setBusy(true); panel.user(q);
+  const l = panel.loader(); await iaWait(1200); l.done();
+  panel.out(ANSWER, { helpful: true }); panel.setBusy(false);
+};
+panel.onNew = render;
+render();
+</script>
+</body>
+</html>

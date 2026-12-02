@@ -11,6 +11,7 @@
     { "source": "/case-study/yonder-ai/prototype", "destination": "/yonder-ai/prototype-hosted.html" },
     { "source": "/case-study/yonder-ai/design-system", "destination": "/yonder-ai/design-system-hosted.html" },
     { "source": "/case-study/upwork-browse", "destination": "/upwork-browse/case-study.html" },
+    { "source": "/case-study/kroger-ai", "destination": "/kroger-ai/case-study.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

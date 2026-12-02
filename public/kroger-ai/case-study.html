@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kroger AI Insights Case Study</title>
+<meta name="description" content="How I led the design of Insights Assistant, the first AI layer in 84.51° Stratum, and the reasoning behind each decision.">
+<!-- Portfolio design system: Geist and the tokens in src/index.css. Product demos are separate files (Meridian), embedded below. -->
+<script>
+// Password gate, shared with the DTE Insights case study: the portfolio's Projects modal sets the same
+// sessionStorage key, so a visitor who unlocked on the home page goes straight in. Runs before the body
+// is parsed so locked content never flashes.
+try { if (sessionStorage.getItem('unlocked_kroger-ai') !== 'true') document.documentElement.classList.add('is-locked'); }
+catch { document.documentElement.classList.add('is-locked'); }
+</script>
+<link rel="stylesheet" href="/case-study-kit/portfolio.css">
+<link rel="stylesheet" href="/case-study-kit/cs-kit.css">
+<style>
+/* Kroger-only tokens and components. The shared layout comes from /case-study-kit/cs-kit.css. */
+:root {
+  /* PROPOSED: sizes of the embedded product demos (Meridian panel 480px + its stage padding) */
+  --kr-demo-w: 560px;
+  --kr-demo-h: 700px;
+  --kr-hero-h: 720px;
+  /* PROPOSED: password card width, the same as the portfolio's password modal (Projects.css .pw-modal) */
+  --kr-gate-w: 380px;
+}
+
+/* Password gate: the portfolio's password modal, as a page of its own */
+.kr-gate { display: none; }
+html.is-locked body { background: var(--color-bg-cream); }
+html.is-locked .cs-wrap, html.is-locked .cs-scrollnav, html.is-locked .cs-narrow { display: none; }
+html.is-locked .kr-gate { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--space-5); }
+.kr-gate__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; max-width: var(--kr-gate-w); padding: var(--space-7); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); text-align: center; }
+.kr-gate__lock { width: var(--space-6); height: var(--space-6); margin-bottom: var(--space-2); color: var(--color-text-light); }
+.kr-gate__form { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; margin-top: var(--space-3); }
+.kr-gate__input { width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-text-muted); border-radius: var(--cs-radius-sm); background: var(--color-bg); font: inherit; font-size: var(--text-base); color: var(--color-text); transition: border-color var(--cs-duration) var(--cs-easing); }
+.kr-gate__input::placeholder { color: var(--color-text-light); }
+.kr-gate__input:hover { border-color: var(--color-text-light); }
+.kr-gate__input:focus-visible, .kr-gate__input[aria-invalid="true"] { border-color: var(--color-text); }
+.kr-gate__input:disabled { background: var(--color-bg-cream); cursor: not-allowed; }
+.kr-gate__error { margin-top: calc(var(--space-2) * -1); font-size: var(--text-sm); font-weight: 500; color: var(--color-text); text-align: left; }
+.kr-gate__form .btn-primary { width: 100%; }
+.kr-gate__form .btn-primary:active { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+.kr-gate__form .btn-primary:disabled { background: var(--color-text-light); border-color: var(--color-text-light); color: var(--color-bg); cursor: progress; }
+.kr-gate .cs-back { margin: var(--space-3) 0 0; }
+
+/* Hero: the live product beside the introduction */
+.kr-hero { grid-template-columns: minmax(0, 1fr) var(--kr-demo-w); align-items: start; }
+.kr-demo { display: block; width: 100%; height: var(--kr-demo-h); border: 0; border-radius: var(--cs-radius-sm); background: var(--color-bg); }
+.kr-demo--hero { height: var(--kr-hero-h); }
+.kr-try { display: flex; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--text-sm); line-height: 1.45; color: var(--color-text); }
+.kr-try::before { content: ""; flex: none; width: var(--space-5); height: var(--space-4); margin-top: calc(var(--space-1) / 2); border: 2px dashed var(--color-text); border-radius: var(--space-1); background: var(--color-accent-yellow-light); }
+
+/* Approach: the challenge beside my role, the insight ladder across the full width */
+.kr-approach { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: start; }
+.kr-role { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border: 1px solid var(--color-border-dark); border-radius: var(--cs-radius-md); }
+.kr-ladder { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 2px solid var(--color-border-dark); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); align-items: start; }
+.kr-rungs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: end; list-style: none; }
+.kr-rung { width: 100%; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); background: var(--color-bg); text-align: left; transition: background-color var(--cs-duration) var(--cs-easing), border-color var(--cs-duration) var(--cs-easing), transform var(--cs-duration) var(--cs-easing); }
+/* Each rung sits one step higher than the last */
+.kr-rungs li:nth-child(2) { margin-bottom: var(--space-6); }
+.kr-rungs li:nth-child(3) { margin-bottom: calc(var(--space-6) * 2); }
+.kr-rung__num { font-size: var(--text-2xl); font-weight: 600; line-height: 1; color: var(--color-text); }
+.kr-rung__title { font-size: var(--text-base); font-weight: 600; line-height: 1.3; color: var(--color-text); }
+.kr-rung__kpis { font-size: var(--text-sm); line-height: 1.45; color: var(--color-text-light); }
+.kr-rung:hover { border-color: var(--color-border-dark); }
+.kr-rung:active { background: var(--color-bg-cream); }
+.kr-rung:disabled { opacity: 0.5; cursor: not-allowed; }
+.kr-rung[aria-pressed="true"] { background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
+.kr-rung[aria-pressed="true"] .kr-rung__kpis { color: var(--color-text); }
+
+/* Before and after, side by side, with my notes in the third column */
+.kr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, var(--kr-demo-w))); gap: var(--space-6) var(--cs-gutter); align-items: start; }
+.kr-notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); list-style: none; }
+.kr-notes .cs-note { cursor: default; }
+.kr-notes--side { grid-column: auto; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+.kr-row-narrow { grid-template-columns: minmax(0, var(--kr-demo-w)) minmax(0, 1fr); }
+.kr-row-narrow .kr-notes { max-width: var(--cs-prose); }
+.kr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); list-style: none; }
+.kr-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); }
+.kr-stat__value { font-size: var(--text-3xl); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--color-text); }
+.kr-stat__label { font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
+.kr-scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); max-width: var(--cs-measure); }
+.kr-switches { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); }
+.kr-switch { display: flex; align-items: center; gap: var(--space-3); }
+
+@media (min-width: 1700px) {
+  .kr-pair { grid-template-columns: repeat(2, minmax(0, var(--kr-demo-w))) minmax(0, 1fr); }
+  .kr-notes { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .kr-hero, .kr-approach, .kr-ladder { grid-template-columns: minmax(0, 1fr); }
+  .kr-hero .cs-figure { max-width: var(--kr-demo-w); }
+  .kr-pair { grid-template-columns: minmax(0, var(--kr-demo-w)); }
+  .kr-row-narrow { grid-template-columns: minmax(0, var(--kr-demo-w)); }
+  .kr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="kr-gate">
+  <div class="kr-gate__card">
+    <svg class="kr-gate__lock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <h1 class="cs-h3">Password required</h1>
+    <p class="cs-small">This case study is password protected.</p>
+    <form class="kr-gate__form" id="gate-form" novalidate>
+      <input class="kr-gate__input" id="gate-input" type="password" placeholder="Enter password" autocomplete="off" aria-label="Password" aria-describedby="gate-error">
+      <p class="kr-gate__error" id="gate-error" role="alert" hidden>Incorrect password</p>
+      <button class="btn-primary" type="submit">View case study</button>
+    </form>
+    <a class="cs-back" href="/#projects">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Case Studies
+    </a>
+  </div>
+</div>
+
+<div class="cs-narrow" role="note">
+  <h1 class="cs-h3 cs-h3--lg">Kroger AI Insights</h1>
+  <p class="cs-body">This page is designed for a wider screen, at least 768 pixels wide. Please open it on a tablet or computer.</p>
+  <a class="cs-back" href="/#projects">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Case Studies
+  </a>
+</div>
+
+<nav class="cs-scrollnav" aria-label="Sections of this case study">
+  <div class="cs-scrollnav__panel"><ol id="scrollnav"></ol><div class="cs-scrollnav__rail" aria-hidden="true"><div class="cs-scrollnav__fill" id="scrollfill"></div></div></div>
+</nav>
+
+<main class="cs-wrap">
+  <a class="cs-back" href="/#projects">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Case Studies
+  </a>
+
+  <header id="s-top" data-nav="Overview">
+    <div class="cs-hero kr-hero">
+      <div class="cs-hero__text">
+        <h1 class="cs-h1">Kroger AI Insights</h1>
+        <p class="cs-lede">84.51° set out to put a first AI layer across its product suite. I led the design of Insights Assistant, a chat panel in 84.51° Stratum that answers CPG suppliers’ business performance questions in plain language, from competitive analysis through the public beta and beyond.</p>
+        <dl class="cs-meta">
+          <div><dt>Role</dt><dd>Lead Product Designer</dd></div>
+          <div><dt>Team</dt><dd>Product Manager, Data Science Lead, Engineers</dd></div>
+          <div><dt>Launch</dt><dd>Public beta, 10/14/2025</dd></div>
+          <div><dt>Platform</dt><dd>84.51° Stratum</dd></div>
+        </dl>
+      </div>
+      <figure class="cs-figure">
+        <div class="cs-plate"><iframe class="kr-demo kr-demo--hero" src="/kroger-ai/demos/hero.html" title="Live demo: Insights Assistant answering a question"></iframe></div>
+        <figcaption class="cs-caption">Insights Assistant, live demo</figcaption>
+        <p class="kr-try">Try it: click the suggested question. The demo replies with the scripted answer from the design.</p>
+      </figure>
+    </div>
+  </header>
+
+  <!-- The challenge and my approach -->
+  <section class="cs-section" id="s-approach" aria-labelledby="h-approach" data-nav="The challenge and my approach">
+    <div class="kr-approach">
+      <div class="cs-stack">
+        <h2 class="cs-h2" id="h-approach">The challenge</h2>
+        <p class="cs-body">CPG suppliers were navigating multiple reports and dashboards to answer questions the platform already had the data to answer. Stratum’s navigation was built around older workflows, and every insight meant building a report by hand. The AI opportunity was to remove that friction entirely.</p>
+        <p class="cs-body">Each capability shipped as its own UCM story, tested before the next. The assistant launched with top-KPI responses and grew through configurable greetings, guided inputs, structured data tables, feedback collection and transparency patterns. The FY26 target is 50% adoption across Stratum users, measured with the HEART framework.</p>
+      </div>
+      <div class="kr-role">
+        <h3 class="cs-h3 cs-h3--lg">My role</h3>
+        <p class="cs-body">I led the design from competitive analysis and ideation through the 10/14/2025 public beta. I worked with product management and data science to define what the assistant could credibly answer, set the AI design patterns now adopted across other Stratum features, and shipped iteratively, one UCM story at a time.</p>
+      </div>
+    </div>
+    <div class="kr-ladder">
+      <div class="cs-stack">
+        <h3 class="cs-h3 cs-h3--lg">A three-level insight ladder</h3>
+        <p class="cs-body">Ask a question in plain language, like “How are my sales trending this quarter?”, and the assistant answers with direct, KPI-based responses that climb three levels. Select a level.</p>
+      </div>
+      <div>
+        <ol class="kr-rungs" id="rungs">
+          <li><button type="button" class="kr-rung"><span class="kr-rung__num">1</span><span class="kr-rung__title">What happened</span><span class="kr-rung__kpis">Sales, units, households</span></button></li>
+          <li><button type="button" class="kr-rung"><span class="kr-rung__num">2</span><span class="kr-rung__title">Why it happened</span><span class="kr-rung__kpis">Drivers, like household growth</span></button></li>
+          <li><button type="button" class="kr-rung"><span class="kr-rung__num">3</span><span class="kr-rung__title">What’s influencing the outcome</span><span class="kr-rung__kpis">Distribution, velocity, contribution</span></button></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guided input -->
+  <section class="cs-section" id="s-guided" aria-labelledby="h-guided" data-nav="Guided input">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-guided">From open input to guided selection</h2>
+      <p class="cs-body">The first version had a blank text input: ask anything. In practice, users didn’t know what to ask, and the model didn’t always know how to answer. I replaced open input with guided selection (UCM-43472): predefined choices that map to what the model can confidently answer. The same pattern, clickable clarifying questions instead of free-text retries, now handles ambiguous KPI, brand and time-period questions (UCM-52738).</p>
+    </div>
+    <div class="kr-pair">
+      <figure class="cs-figure">
+        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/guided-input.html?state=before" title="Current state: the assistant asks an open question" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption">Current state, input based</figcaption>
+        <p class="kr-try">For comparison only: this one doesn’t respond.</p>
+      </figure>
+      <figure class="cs-figure">
+        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/guided-input.html" title="Live demo, future state: pick a goal to answer the assistant" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption">Future state, selection based</figcaption>
+        <p class="kr-try">Try it: pick a goal. Your pick becomes the reply and the assistant moves on. New chat, in the header, starts over.</p>
+      </figure>
+      <ol class="kr-notes" aria-label="My notes on guided input">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>Examples buried in prose</strong>The current state lists the answers it expects inside a paragraph, so the client has to read them and type one back.</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>The same examples, as choices</strong>Each choice maps to something the model can answer with confidence. One click replaces a typed guess.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>The pick becomes the reply</strong>Once chosen, the other options fall away and the pick stays as the client’s message, so the conversation still reads cleanly later.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Structured answers -->
+  <section class="cs-section" id="s-structured" aria-labelledby="h-structured" data-nav="Structured answers">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-structured">Structured answers inside a conversation</h2>
+      <p class="cs-body">When a client asks for something tabular, a paragraph isn’t the right answer; a table is. I led inline table rendering (UCM-42826): the assistant detects when a structured answer fits and formats it as a data table instead of a block of text. That meant defining response types with data science and building a rendering layer inside the chat component with engineering. Tables made the panel feel narrow, so the expandable window (UCM-43471) lets it widen for longer structured answers without a modal.</p>
+    </div>
+    <div class="cs-row">
+      <figure class="cs-figure">
+        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/structured.html" title="Live demo: a table inside a reply, in a panel that expands" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption">Table inside a reply, expandable window</figcaption>
+        <p class="kr-try">Try it: scroll the table sideways, then select Expand in the panel header to give it room. Collapse brings it back.</p>
+      </figure>
+      <ol class="kr-notes kr-notes--side" aria-label="My notes on structured answers">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>A response type, not a format</strong>The assistant decides when an answer is tabular. Defining those response types with data science was most of the work.</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>Expand, from Meridian</strong>The control uses Meridian’s expand icon, and a tooltip on hover says Expand.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>Then Collapse</strong>Once expanded, the icon changes to Meridian’s collapse icon and the tooltip changes to say Collapse.</span></li>
+        <li class="cs-note"><span class="cs-note__num">4</span><span><strong>No modal</strong>Compact, the table scrolls sideways inside the reply. Expanded, far more of it fits and the conversation stays in place.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Feedback on every reply -->
+  <section class="cs-section" id="s-feedback" aria-labelledby="h-feedback" data-nav="Feedback on every reply">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-feedback">Closing the model loop</h2>
+      <p class="cs-body">AI models improve from feedback, but asking for it inside a conversation without interrupting it is a design problem. I explored three ways to ask, a modal, an inline form and a popover, and shipped the popover (UCM-47799): thumbs up or down on every reply, with an optional reason only after a thumbs down. Copy Reply (UCM-53157) put a copy action beside the thumbs, with a Copied! confirmation, so copy, thumbs up and thumbs down became the pattern for acting on AI output at the message level.</p>
+    </div>
+    <div class="cs-row kr-row-narrow">
+      <figure class="cs-figure">
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Feedback idea" data-group="feedback"></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="feedback-demo" title="Live demo: giving feedback on a reply" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="feedback-cap">Reply feedback</figcaption>
+        <p class="kr-try">Try it: hover the icons under the reply, copy it, then give it a thumbs down. Switch ideas above to compare.</p>
+      </figure>
+      <ol class="kr-notes kr-notes--side" aria-label="My notes on reply feedback">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>Ask only after a thumbs down</strong>A thumbs up costs one click. Detail is optional and only offered when something went wrong.</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>Why the popover won</strong>The modal covered the answer being judged. The popover keeps the reply in view and closes without losing the conversation.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>Four reasons and a way out</strong>Accuracy, Clarity, Not relevant and Slow or buggy feed model quality tracking. Other opens a field to say it in your own words.</span></li>
+        <li class="cs-note"><span class="cs-note__num">4</span><span><strong>Labels on hover</strong>Each icon names itself: Copy, Good response, Bad response. Copy confirms with Copied!</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Measuring the experience -->
+  <section class="cs-section" id="s-measure" aria-labelledby="h-measure" data-nav="Measuring the experience">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-measure">Measuring the whole experience</h2>
+      <p class="cs-body">A reply rating says whether one answer worked, not whether the assistant is worth coming back to. Conversation feedback (UCM-47799) started as a three-step survey that took over the panel. I cut it to one question with three faces, asked above the input, so rating a conversation costs a single click. For usability (UCM-47801), I explored three ways to ask the same two survey questions, which sit alongside adoption in the HEART framework.</p>
+    </div>
+    <div class="kr-pair">
+      <figure class="cs-figure">
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Conversation feedback version" data-group="conversation"></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="conversation-demo" title="Live demo: rating a conversation" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="conversation-cap">Conversation feedback</figcaption>
+        <p class="kr-try">Try it: pick a face, or step through the old survey to compare.</p>
+      </figure>
+      <figure class="cs-figure">
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Usability survey option" data-group="sus"></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="sus-demo" title="Live demo: usability survey options" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="sus-cap">Usability survey</figcaption>
+        <p class="kr-try">Try it: answer both questions in each option. New chat, in the header, brings the survey back.</p>
+      </figure>
+      <ol class="kr-notes" aria-label="My notes on measuring the experience">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>From three steps to one click</strong>The first version asked about task success, what to improve and anything else, and hid the conversation while it did.</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>Three faces</strong>Poor, okay or great, asked above the input so the conversation stays readable. Choosing one is the whole task.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>Same questions, three placements</strong>Easy to use, and capabilities meet my needs. Across options A, B and C only the placement and the scale change.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Earning trust in a beta -->
+  <section class="cs-section" id="s-trust" aria-labelledby="h-trust" data-nav="Earning trust in a beta">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-trust">Earning trust in a beta</h2>
+      <p class="cs-body">Three patterns had to ship before the 10/14 launch, and they are now the standard for AI features across Stratum. The Beta badge (UCM-54103) signals that the product is still maturing and that feedback is welcome. The AI Disclaimer says responses can be wrong and should be reviewed before important decisions. A free access note (UCM-54104) tells clients what the beta covers and that questions are unlimited for now. Nobody asks for these, but they are what earns trust during early adoption.</p>
+    </div>
+    <div class="cs-row kr-row-narrow">
+      <figure class="cs-figure">
+        <div class="kr-switches">
+          <div class="kr-switch"><span class="cs-small">Beta badge</span><div class="cs-toggle" role="group" aria-label="Beta badge option" data-group="badge"></div></div>
+          <div class="kr-switch"><span class="cs-small">Status note</span><div class="cs-toggle" role="group" aria-label="Status note version" data-group="note"></div></div>
+        </div>
+        <div class="cs-plate"><iframe class="kr-demo" id="trust-demo" title="Live demo: the beta badge, the free access note and the AI Disclaimer" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="trust-cap">Trust signals</figcaption>
+        <p class="kr-try">Try it: open the note above the input, and hover or focus the info icon beside AI Disclaimer. Switch the options above to compare.</p>
+      </figure>
+      <ol class="kr-notes kr-notes--side" aria-label="My notes on trust signals">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>Value statement, UCM-54103</strong>“Signals to users that the product is still maturing, setting appropriate expectations for occasional rough edges and reinforcing that feedback is welcome.”</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>A slot, not a one-off</strong>The draft “adds a slot to the right of the assistant title that allows us to put any component, in this case a Meridian badge with a Beta label.”</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>From a status list to one line</strong>An earlier idea listed beta duration, question limits and supported analysis in a note that opened on hover. The final design says the same in one line that expands on request.</span></li>
+        <li class="cs-note"><span class="cs-note__num">4</span><span><strong>The disclaimer on demand</strong>AI Disclaimer stays a short label under the input. The full text appears on hover or focus, so it is always one step away and never in the way.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Keeping up with the market -->
+  <section class="cs-section" id="s-market" aria-labelledby="h-market" data-nav="Keeping up with the market">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-market">Keeping up with the market</h2>
+      <p class="cs-body">After launch, I led a set of updates to meet the patterns clients now expect from chat products. Chat history titles (UCM-49946) replaced the first characters of a question with a title the model writes, so past conversations are easy to find again. The adaptive text input (UCM-54061) starts as one line and grows with the question, and the trigger (UCM-54062) shrinks to an icon while the panel is closed and names itself on hover.</p>
+    </div>
+    <div class="kr-pair">
+      <figure class="cs-figure">
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Chat history version" data-group="history"></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="history-demo" title="Live demo: chat history titles" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="history-cap">Chat history</figcaption>
+        <p class="kr-try">Try it: compare the two versions. Chat history, in the header, switches between the list and a new conversation.</p>
+      </figure>
+      <figure class="cs-figure">
+        <div class="cs-toggle cs-toggle--gap" role="group" aria-label="Text input version" data-group="input"></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="input-demo" title="Live demo: the adaptive text input and the trigger" loading="lazy"></iframe></div>
+        <figcaption class="cs-caption" id="input-cap">Text input and trigger</figcaption>
+        <p class="kr-try">Try it: watch the example question fill the field, or type your own. Minimize the panel, then hover the trigger.</p>
+      </figure>
+      <ol class="kr-notes" aria-label="My notes on keeping up with the market">
+        <li class="cs-note"><span class="cs-note__num">1</span><span><strong>Titles that describe the conversation</strong>The old list cut the first question off mid-sentence. A generated title names the topic, like “Product Listing Ads: Setup, Feed Requirements &amp; Reporting”.</span></li>
+        <li class="cs-note"><span class="cs-note__num">2</span><span><strong>One line until it needs more</strong>The adaptive input starts at a single line, grows to five, then scrolls, with the send button kept beside the text.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>A quieter trigger</strong>Closed, the trigger is an icon. Hover or focus names it, and once open it becomes the close control.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="cs-section" id="s-results" aria-labelledby="h-results" data-nav="Results">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-results">Results</h2>
+      <p class="cs-body">The FY26 target is 50% adoption across Stratum users, measured with the HEART framework. [COPY TBD]</p>
+    </div>
+    <ul class="kr-stats">
+      <li class="kr-stat"><span class="kr-stat__value">[COPY TBD]</span><span class="kr-stat__label">Adoption</span><span class="cs-small">Share of Stratum users who use Insights Assistant. FY26 target: 50%.</span></li>
+      <li class="kr-stat"><span class="kr-stat__value">[COPY TBD]</span><span class="kr-stat__label">Usability</span><span class="cs-small">Score from the two-question usability survey.</span></li>
+      <li class="kr-stat"><span class="kr-stat__value">[COPY TBD]</span><span class="kr-stat__label">Reply feedback</span><span class="cs-small">Share of rated replies that got a thumbs up.</span></li>
+      <li class="kr-stat"><span class="kr-stat__value">[COPY TBD]</span><span class="kr-stat__label">Session rating</span><span class="cs-small">Conversations rated great, okay or poor.</span></li>
+    </ul>
+  </section>
+
+  <!-- Scope and what's next -->
+  <section class="cs-section" id="s-scope" aria-labelledby="h-scope" data-nav="Scope and what’s next">
+    <div class="cs-section__head">
+      <h2 class="cs-h2" id="h-scope">Scope and what’s next</h2>
+    </div>
+    <div class="kr-scope">
+      <div class="cs-stack">
+        <h3 class="cs-h3">Phase 1, launched 10/14/2025</h3>
+        <p class="cs-body">A conversational interface with top-KPI responses, table rendering, feedback collection, guided inputs, conversation history, the Beta badge and the AI Disclaimer. Phase 1 set the shared design patterns that other Stratum AI features now use.</p>
+      </div>
+      <div class="cs-stack">
+        <h3 class="cs-h3">In progress</h3>
+        <p class="cs-body">The adaptive text input (UCM-54061), the updated trigger (UCM-54062) and the free access note (UCM-54104) keep raising the bar on the core assistant experience.</p>
+      </div>
+    </div>
+    <div class="cs-result">
+      <p>The longer-term milestone is one assistant across 84.51°’s platforms (UCM-56676), so CPG teams can move from business intelligence to media action in a single conversation.</p>
+    </div>
+  </section>
+
+  <nav class="cs-bottom" aria-label="Case study navigation">
+    <a class="cs-back" href="/#projects">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Case Studies
+    </a>
+  </nav>
+</main>
+
+<script src="/case-study-kit/cs-kit.js"></script>
+<script>
+// Password gate. The password is the DTE Insights one (PROTECTED_SLUGS in src/components/Projects.jsx);
+// only its SHA-256 is kept here. To change it: node -e "console.log(require('crypto').createHash('sha256').update('NEW').digest('hex'))"
+// This hides the page from casual visitors, the same as the DTE gate; it is not server-side protection.
+if (document.documentElement.classList.contains('is-locked')) {
+  const GATE_HASH = 'ec561041a17605602926c98c3561cfcc24ecff125353c11d148cb96f13fe1b12';
+  const form = document.getElementById('gate-form'), input = document.getElementById('gate-input');
+  const error = document.getElementById('gate-error'), submit = form.querySelector('button');
+  const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  input.focus();
+  input.addEventListener('input', () => { error.hidden = true; input.removeAttribute('aria-invalid'); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submit.disabled = true;
+    const ok = (await sha256(input.value)) === GATE_HASH;
+    if (ok) {
+      // Reload like the DTE gate; where storage is blocked, unlock in place for this visit instead
+      try { sessionStorage.setItem('unlocked_kroger-ai', 'true'); location.reload(); }
+      catch { document.documentElement.classList.remove('is-locked'); layout(); }
+      return;
+    }
+    submit.disabled = false;
+    input.value = '';
+    input.setAttribute('aria-invalid', 'true');
+    error.hidden = false;
+    input.focus();
+  });
+}
+
+csCrumbs('Kroger AI Insights');
+
+// Insight ladder: one level selected at a time
+const rungs = [...document.querySelectorAll('.kr-rung')];
+rungs.forEach((r, i) => r.addEventListener('click', () => press(rungs, i)));
+press(rungs, 0);
+
+// Feedback: compare the three ideas I explored; the popover shipped
+const feedbackDemo = document.getElementById('feedback-demo'), feedbackCap = document.getElementById('feedback-cap');
+toggle(document.querySelector('[data-group="feedback"]'), [
+  { label: 'Modal', v: 'modal', cap: 'Reply feedback, explored idea: modal' },
+  { label: 'Inline', v: 'inline', cap: 'Reply feedback, explored idea: inline' },
+  { label: 'Popover (shipped)', v: 'popover', cap: 'Reply feedback, shipped: popover' },
+], (it) => { feedbackDemo.src = `/kroger-ai/demos/feedback.html?variant=${it.v}`; feedbackCap.textContent = it.cap; }, 2);
+
+// Measuring: the old survey against the shipped session rating, and the three usability survey options
+const switcher = (group, demoId, capId, items, start) => {
+  const demo = document.getElementById(demoId), cap = document.getElementById(capId);
+  toggle(document.querySelector(`[data-group="${group}"]`), items, (it) => { demo.src = it.src; cap.textContent = it.cap; }, start);
+};
+switcher('conversation', 'conversation-demo', 'conversation-cap', [
+  { label: 'v0.1 survey', src: '/kroger-ai/demos/conversation-feedback.html?view=survey', cap: 'Conversation feedback, v0.1: three-step survey' },
+  { label: 'Session rating (shipped)', src: '/kroger-ai/demos/conversation-feedback.html', cap: 'Conversation feedback, shipped: session rating' },
+], 1);
+switcher('sus', 'sus-demo', 'sus-cap', [
+  { label: 'Option A', src: '/kroger-ai/demos/sus.html?option=a', cap: 'Usability survey, option A: modal, labelled scale' },
+  { label: 'Option B', src: '/kroger-ai/demos/sus.html?option=b', cap: 'Usability survey, option B: inline, 1 to 5' },
+  { label: 'Option C', src: '/kroger-ai/demos/sus.html?option=c', cap: 'Usability survey, option C: modal, 1 to 5' },
+], 0);
+
+// Trust: two independent choices drive one demo
+const trust = { badge: '1', note: 'shipped' }, trustDemo = document.getElementById('trust-demo'), trustCap = document.getElementById('trust-cap');
+const updateTrust = () => {
+  trustDemo.src = `/kroger-ai/demos/trust.html?badge=${trust.badge}&note=${trust.note}`;
+  trustCap.textContent = `Beta badge ${trust.badge === '1' ? 'option 1 (chosen)' : 'option 2'}, ${trust.note === 'shipped' ? 'free access note (final design)' : 'status note, idea 2'}`;
+};
+toggle(document.querySelector('[data-group="badge"]'), [{ label: 'Option 1 (chosen)', v: '1' }, { label: 'Option 2', v: '2' }], (it) => { trust.badge = it.v; updateTrust(); }, 0);
+switcher('history', 'history-demo', 'history-cap', [
+  { label: 'First characters', src: '/kroger-ai/demos/history.html?titles=old', cap: 'Chat history, current state: first characters and a timestamp' },
+  { label: 'Generated titles (shipped)', src: '/kroger-ai/demos/history.html', cap: 'Chat history, shipped: titles written by the model' },
+], 1);
+switcher('input', 'input-demo', 'input-cap', [
+  { label: 'Current state', src: '/kroger-ai/demos/adaptive.html?input=fixed', cap: 'Text input, current state: a fixed field' },
+  { label: 'Adaptive (in progress)', src: '/kroger-ai/demos/adaptive.html', cap: 'Text input, in progress: adaptive, with the updated trigger' },
+], 1);
+toggle(document.querySelector('[data-group="note"]'), [{ label: 'Idea 2', v: 'idea2' }, { label: 'Final design', v: 'shipped' }], (it) => { trust.note = it.v; updateTrust(); }, 1);
+
+csScrollNav();
+</script>
+</body>
+</html>

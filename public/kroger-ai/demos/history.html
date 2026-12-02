@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: chat history titles</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file, UCM-49946 Chat History Titles: "Current State (First X characters, timestamp)" and
+// "Ideal State (LLM generated titles)". ?titles=old | llm (the default)
+const old = new URLSearchParams(location.search).get('titles') === 'old';
+const CHATS = [
+  ['What is a Product Listing Ad?', 'Product Listing Ads: Setup, Feed Requirements & Reporting', '11 hours ago'],
+  ['What campaigns require my approval?', 'Reviewing and Approving Pending Campaigns', 'Yesterday'],
+  ['What is the Creative Library and how do I use it?', 'Using the Creative Library to Manage and Reuse Assets', 'Last week'],
+  ['What are the requirements for Video Carousels on the platform?', 'Video Carousel Ad Specs and Upload Troubleshooting', '14 days ago'],
+];
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+const histBtn = panel.panel.querySelector('[data-tool="history"]');
+histBtn.setAttribute('aria-pressed', 'false');
+
+function showHistory() {
+  panel.clear();
+  const list = iaEl('ul', 'ia-history');
+  list.setAttribute('aria-label', 'Chat history');
+  CHATS.forEach(([first, title, when]) => {
+    const li = iaEl('li');
+    li.innerHTML = `<button type="button"><span class="ia-history__title${old ? ' ia-history__title--clip' : ''}">${old ? first : title}</span><span class="ia-history__when">${when}</span></button>`;
+    list.append(li);
+  });
+  panel.add(list);
+  histBtn.setAttribute('aria-pressed', 'true');
+}
+function showWelcome() {
+  panel.clear();
+  panel.welcome({
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
+    hint: 'You can ask me things like',
+    prompts: ['How were sales for the last [X] weeks for Y brand?', 'What is driving Y brand’s sales performance over the last [X] weeks?', 'How did Y brand perform vs the commodity in the last [X] weeks?'],
+  });
+  histBtn.setAttribute('aria-pressed', 'false');
+}
+panel.onHistory = () => (histBtn.getAttribute('aria-pressed') === 'true' ? showWelcome() : showHistory());
+panel.onNew = showWelcome;
+showHistory();
+</script>
+</body>
+</html>

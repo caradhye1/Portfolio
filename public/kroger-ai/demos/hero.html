@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: ask a question</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file: greeting (UCM-54103 Beta Badge frames) and the exchange (UCM-53157 Copy Reply design).
+const QUESTION = 'What are my underperforming ad groups?';
+const ANSWER = `
+  <p>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</p>
+  <p>Underperforming Ad Groups:</p>
+  <ul>
+    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
+    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
+    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
+  </ul>
+  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
+  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
+
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+function start() {
+  panel.clear();
+  panel.welcome({
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
+    hint: 'You can ask me things like',
+    prompts: [QUESTION],
+    onPrompt: ask,
+  });
+}
+async function ask(q) {
+  if (panel.busy) return;
+  panel.setBusy(true);
+  panel.body.querySelector('.ia-welcome')?.remove();
+  panel.user(q);
+  const l = panel.loader();
+  await iaWait(1400);
+  l.done();
+  panel.out(ANSWER, { actions: true });
+  panel.setBusy(false);
+}
+panel.onSubmit = ask;
+panel.onNew = start;
+start();
+</script>
+</body>
+</html>

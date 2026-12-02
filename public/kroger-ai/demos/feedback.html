@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: feedback on a reply</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script>
+// Copy from the KPM AI file: UCM-47799 Reply Feedback ("Feedback Ideas": Modal, Inline; "Popover"; "Preview")
+// and UCM-53157 Copy Reply (action tooltips). ?variant=modal | inline | popover (shipped, the default).
+const variant = ['modal', 'inline'].includes(new URLSearchParams(location.search).get('variant')) ? new URLSearchParams(location.search).get('variant') : 'popover';
+const QUESTION = 'What are my underperforming ad groups?';
+const ANSWER = `
+  <p>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</p>
+  <p>Underperforming Ad Groups:</p>
+  <ul>
+    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
+    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
+    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
+  </ul>
+  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
+  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
+const FORMS = {
+  inline: { title: 'Why wasn’t the reply useful?', other: 'Other (in your own words)' },
+  popover: { title: 'Why wasn’t this response helpful?', other: 'Other (please specify)' },
+};
+const REASONS = ['Accuracy', 'Clarity', 'Not relevant', 'Slow or buggy'];
+const CHIPS = ['Incorrect or incomplete', 'Not what I asked for', 'Slow or buggy', 'Other'];
+
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+let open = null;
+
+const behind = (on) => panel.panel.querySelectorAll(':scope > :not(.ia-backdrop)').forEach((e) => { e.inert = on; });
+function close(sent) {
+  open?.remove(); open = null; behind(false);
+  if (sent) panel.announce('Feedback sent');
+}
+
+function radioCard(reply, dislike) {
+  const f = FORMS[variant];
+  const name = `why-${Math.random().toString(36).slice(2, 7)}`;
+  const card = iaEl('form', `ia-card${variant === 'popover' ? ' ia-card--float' : ''}`);
+  card.setAttribute('aria-label', f.title);
+  card.innerHTML = `
+    <div class="ia-card__head"><span>${f.title}</span>
+      <button type="button" class="ia-ib ia-ib--xs ia-ib--supportive" data-close aria-label="Close">${iaIcon('close')}</button></div>
+    <fieldset class="ia-radios"><legend class="ia-sr">${f.title}</legend>
+      ${[...REASONS, f.other].map((r, i) => `<label class="ia-radio"><input type="radio" name="${name}" value="${i}"><span>${r}</span></label>`).join('')}
+    </fieldset>
+    <textarea class="ia-note-field" placeholder="Tell us in your own words" aria-label="Tell us in your own words" hidden></textarea>
+    <div class="ia-card__foot"><button type="submit" class="ia-btn ia-btn--primary">Submit</button></div>`;
+  const note = card.querySelector('.ia-note-field');
+  card.addEventListener('change', (e) => {
+    const other = e.target.value === String(REASONS.length);
+    note.hidden = !other;
+    if (other) note.focus();
+  });
+  card.querySelector('[data-close]').addEventListener('click', () => { close(false); dislike.focus(); });
+  card.addEventListener('submit', (e) => { e.preventDefault(); close(true); dislike.focus(); });
+  reply.append(card);
+  card.querySelector('input').focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'nearest', behavior: IA_REDUCE.matches ? 'auto' : 'smooth' });
+  return card;
+}
+
+function modal(dislike) {
+  const back = iaEl('div', 'ia-backdrop');
+  back.innerHTML = `
+    <form class="ia-modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="ia-card__head"><h2 class="ia-modal__title" id="share-title">Share Feedback</h2>
+        <button type="button" class="ia-ib ia-ib--xs ia-ib--supportive" data-close aria-label="Close">${iaIcon('close')}</button></div>
+      <div class="ia-chips" role="group" aria-label="What went wrong">${CHIPS.map((c) => `<button type="button" class="ia-chip" aria-pressed="false">${c}</button>`).join('')}</div>
+      <textarea class="ia-note-field" placeholder="Share details (optional)" aria-label="Share details (optional)"></textarea>
+      <div class="ia-card__foot"><button type="button" class="ia-btn ia-btn--tertiary" data-close>Cancel</button><button type="submit" class="ia-btn ia-btn--primary">Submit</button></div>
+    </form>`;
+  back.querySelectorAll('.ia-chip').forEach((c) => c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))));
+  const done = (sent) => { close(sent); dislike.focus(); };
+  back.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => done(false)));
+  back.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); done(true); });
+  back.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(false); });
+  panel.panel.append(back);
+  behind(true);
+  back.querySelector('.ia-chip').focus();
+  return back;
+}
+
+panel.onAction = (act, b, on) => {
+  if (act !== 'dislike' && act !== 'like') return;
+  close(false);
+  if (act === 'dislike' && on) open = variant === 'modal' ? modal(b) : radioCard(b.closest('.ia-msg-out'), b);
+};
+
+function render() { close(false); panel.clear(); panel.user(QUESTION); panel.out(ANSWER, { actions: true }); panel.body.scrollTop = 0; }
+panel.onSubmit = async (q) => {
+  panel.setBusy(true); panel.user(q);
+  const l = panel.loader(); await iaWait(1200); l.done();
+  panel.out(ANSWER, { actions: true }); panel.setBusy(false);
+};
+panel.onNew = render;
+render();
+</script>
+</body>
+</html>

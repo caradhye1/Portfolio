@@ -116,7 +116,7 @@ function renderSection(section, i) {
   }
 }
 
-const PROTECTED_SLUGS = { 'dte-insight': 'Chin-May1' };
+const PROTECTED_SLUGS = { 'dte-insight': 'Chin-May1', 'kroger-ai': 'Chin-May1' };
 const isUnlocked = (slug) => { try { return sessionStorage.getItem(`unlocked_${slug}`) === 'true'; } catch { return false; } };
 
 function CaseStudyPasswordGate({ slug }) {

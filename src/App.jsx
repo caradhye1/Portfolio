@@ -34,6 +34,7 @@ function App() {
             <Route path="/cv" element={<CVPage />} />
             <Route path="/case-study/yonder-ai" element={<ExternalCaseStudy path="/case-study/yonder-ai" file="/yonder-ai/case-study-hosted.html" />} />
             <Route path="/case-study/upwork-browse" element={<ExternalCaseStudy path="/case-study/upwork-browse" file="/upwork-browse/case-study.html" />} />
+            <Route path="/case-study/kroger-ai" element={<ExternalCaseStudy path="/case-study/kroger-ai" file="/kroger-ai/case-study.html" />} />
             <Route path="/case-study/:slug" element={<CaseStudyPage />} />
             <Route path="/admin" element={<AdminLogin />} />
           </Routes>

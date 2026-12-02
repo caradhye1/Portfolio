@@ -85,6 +85,13 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
 .kr-switches { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); }
 .kr-switch { display: flex; align-items: center; gap: var(--space-3); }
 
+/* Numbered bubbles on the live demos: the kit's marker, placed by script beside the part of the demo each note
+   describes. Hover only (the demo or its note), and they never take a click, so the demo underneath keeps working.
+   Positioned with transform; only opacity and color transition. */
+.cs-plate .cs-marker.kr-marker, .cs-plate:focus-within .cs-marker.kr-marker { left: 0; top: 0; transform: translate(var(--kr-x, 0), var(--kr-y, 0)) translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
+.cs-plate:hover .cs-marker.kr-marker, .cs-plate .cs-marker.kr-marker.is-on { opacity: 1; }
+.cs-plate .cs-marker.kr-marker[hidden] { display: none; }
+
 @media (min-width: 1700px) {
   .kr-pair { grid-template-columns: repeat(2, minmax(0, var(--kr-demo-w))) minmax(0, 1fr); }
   .kr-notes { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
@@ -194,12 +201,12 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
     </div>
     <div class="kr-pair">
       <figure class="cs-figure">
-        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/guided-input.html?state=before" title="Current state: the assistant asks an open question" loading="lazy"></iframe></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="guided-before-demo" src="/kroger-ai/demos/guided-input.html?state=before" title="Current state: the assistant asks an open question" loading="lazy"></iframe></div>
         <figcaption class="cs-caption">Current state, input based</figcaption>
         <p class="kr-try">For comparison only: this one doesn’t respond.</p>
       </figure>
       <figure class="cs-figure">
-        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/guided-input.html" title="Live demo, future state: pick a goal to answer the assistant" loading="lazy"></iframe></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="guided-demo" src="/kroger-ai/demos/guided-input.html" title="Live demo, future state: pick a goal to answer the assistant" loading="lazy"></iframe></div>
         <figcaption class="cs-caption">Future state, selection based</figcaption>
         <p class="kr-try">Try it: pick a goal. Your pick becomes the reply and the assistant moves on. New chat, in the header, starts over.</p>
       </figure>
@@ -219,7 +226,7 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
     </div>
     <div class="cs-row">
       <figure class="cs-figure">
-        <div class="cs-plate"><iframe class="kr-demo" src="/kroger-ai/demos/structured.html" title="Live demo: a table inside a reply, in a panel that expands" loading="lazy"></iframe></div>
+        <div class="cs-plate"><iframe class="kr-demo" id="structured-demo" src="/kroger-ai/demos/structured.html" title="Live demo: a table inside a reply, in a panel that expands" loading="lazy"></iframe></div>
         <figcaption class="cs-caption">Table inside a reply, expandable window</figcaption>
         <p class="kr-try">Try it: scroll the table sideways, then select Expand in the panel header to give it room. Collapse brings it back.</p>
       </figure>
@@ -258,7 +265,7 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
   <section class="cs-section" id="s-measure" aria-labelledby="h-measure" data-nav="Measuring the experience">
     <div class="cs-section__head">
       <h2 class="cs-h2" id="h-measure">Measuring the whole experience</h2>
-      <p class="cs-body">A reply rating says whether one answer worked, not whether the assistant is worth coming back to. Conversation feedback (UCM-47799) started as a three-step survey that took over the panel. I cut it to one question with three faces, asked above the input, so rating a conversation costs a single click. For usability (UCM-47801), I explored three ways to ask the same two survey questions, which sit alongside adoption in the HEART framework.</p>
+      <p class="cs-body">A reply rating says whether one answer worked, not whether the assistant is worth coming back to. Conversation feedback (UCM-47799) started as a three-step survey that took over the panel. I cut it to one question with three faces, asked above the input, so rating a conversation costs a single click. For usability (UCM-47801), I explored three ways to ask the same two survey questions and shipped option B, an inline 1 to 5 scale. Its scores sit alongside adoption in the HEART framework.</p>
     </div>
     <div class="kr-pair">
       <figure class="cs-figure">
@@ -276,7 +283,7 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
       <ol class="kr-notes" aria-label="My notes on measuring the experience">
         <li class="cs-note"><span class="cs-note__num">1</span><span><strong>From three steps to one click</strong>The first version asked about task success, what to improve and anything else, and hid the conversation while it did.</span></li>
         <li class="cs-note"><span class="cs-note__num">2</span><span><strong>Three faces</strong>Poor, okay or great, asked above the input so the conversation stays readable. Choosing one is the whole task.</span></li>
-        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>Same questions, three placements</strong>Easy to use, and capabilities meet my needs. Across options A, B and C only the placement and the scale change.</span></li>
+        <li class="cs-note"><span class="cs-note__num">3</span><span><strong>Same questions, three placements</strong>Easy to use, and capabilities meet my needs. Across options A, B and C only the placement and the scale change. Option B shipped: inline, on a 1 to 5 scale.</span></li>
       </ol>
     </div>
   </section>
@@ -431,9 +438,9 @@ switcher('conversation', 'conversation-demo', 'conversation-cap', [
 ], 1);
 switcher('sus', 'sus-demo', 'sus-cap', [
   { label: 'Option A', src: '/kroger-ai/demos/sus.html?option=a', cap: 'Usability survey, option A: modal, labelled scale' },
-  { label: 'Option B', src: '/kroger-ai/demos/sus.html?option=b', cap: 'Usability survey, option B: inline, 1 to 5' },
+  { label: 'Option B (shipped)', src: '/kroger-ai/demos/sus.html?option=b', cap: 'Usability survey, shipped: option B, inline, 1 to 5' },
   { label: 'Option C', src: '/kroger-ai/demos/sus.html?option=c', cap: 'Usability survey, option C: modal, 1 to 5' },
-], 0);
+], 1);
 
 // Trust: two independent choices drive one demo
 const trust = { badge: '1', note: 'shipped' }, trustDemo = document.getElementById('trust-demo'), trustCap = document.getElementById('trust-cap');
@@ -451,6 +458,68 @@ switcher('input', 'input-demo', 'input-cap', [
   { label: 'Adaptive (in progress)', src: '/kroger-ai/demos/adaptive.html', cap: 'Text input, in progress: adaptive, with the updated trigger' },
 ], 1);
 toggle(document.querySelector('[data-group="note"]'), [{ label: 'Idea 2', v: 'idea2' }, { label: 'Final design', v: 'shipped' }], (it) => { trust.note = it.v; updateTrust(); }, 1);
+
+// Numbered bubbles on the live demos. Each note's number is pinned beside the part of the demo it describes, found
+// in the demo's own page, so the bubble follows the demo as it changes and disappears while that part isn't on
+// screen. [demo iframe, the part (a selector inside the demo), which side of it the bubble sits on]; order = note number.
+const PINS = {
+  's-guided': [['guided-before-demo', '.ia-msg-out .ia-msg-text', 'left'], ['guided-demo', '.ia-choices:not(.is-picked) .ia-choice', 'left'], ['guided-demo', '.ia-choice.is-picked', 'right']],
+  's-structured': [['structured-demo', '.ia-table-wrap', 'left'], ['structured-demo', '[data-tool="expand"][aria-pressed="false"]', 'top'], ['structured-demo', '[data-tool="expand"][aria-pressed="true"]', 'top'], ['structured-demo', '.ia-table-wrap', 'right']],
+  's-feedback': [['feedback-demo', '[data-act="dislike"]', 'right'], ['feedback-demo', '.ia-card__head', 'right'], ['feedback-demo', '.ia-radios, .ia-chips', 'left'], ['feedback-demo', '[data-act="copy"]', 'left']],
+  's-measure': [['conversation-demo', '.ia-survey__q', 'left'], ['conversation-demo', '.ia-rating', 'left'], ['sus-demo', '.ia-modal, .ia-sus-inline', 'left']],
+  's-trust': [['trust-demo', '.ia-badge, .ia-beta-text', 'top'], ['trust-demo', '.ia-badge, .ia-beta-text', 'right'], ['trust-demo', '.ia-access, .ia-status-note', 'left'], ['trust-demo', '.ia-disclaimer', 'left']],
+  's-market': [['history-demo', '.ia-history', 'left'], ['input-demo', '.ia-field', 'left'], ['input-demo', '.ia-trigger', 'left']],
+};
+let pinRaf = 0;
+const wakePins = () => { if (!pinRaf) pinRaf = requestAnimationFrame(tickPins); };
+const pins = Object.entries(PINS).flatMap(([section, list]) => {
+  const notes = document.querySelectorAll(`#${section} .kr-notes .cs-note`);
+  return list.map(([demoId, sel, side], i) => {
+    const frame = document.getElementById(demoId), plate = frame.closest('.cs-plate'), note = notes[i];
+    const mk = el('span', { className: 'cs-marker kr-marker', textContent: i + 1, hidden: true });
+    mk.setAttribute('aria-hidden', 'true');
+    plate.append(mk);
+    const pin = { frame, plate, sel, side, mk, hot: false };
+    const on = (v) => { pin.hot = v; note.classList.toggle('is-on', v); mk.classList.toggle('is-on', v); if (v) wakePins(); };
+    note.addEventListener('mouseenter', () => on(true));
+    note.addEventListener('mouseleave', () => on(false));
+    plate.addEventListener('pointerenter', wakePins);
+    return pin;
+  });
+});
+// Where the bubble goes, in the demo's own coordinates, or null when the part isn't showing
+function pinSpot(a, side, size, gap, frame) {
+  if (a.checkVisibility && !a.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+  if (a.closest('.ia-panel')?.hidden) return null;
+  const cover = a.ownerDocument.querySelector('.ia-backdrop, .ia-survey'); // a dialog or survey over the panel hides what's under it
+  if (cover && !cover.contains(a) && a.closest('.ia-panel')) return null;
+  const r = a.getBoundingClientRect();
+  if (!r.width && !r.height) return null;
+  const off = gap + size / 2, mid = r.top + Math.min(r.height / 2, off); // near the top of tall parts
+  const [x, y] = { left: [r.left - off, mid], right: [r.right + off, mid], top: [r.left + r.width / 2, r.top - off], corner: [r.left, r.top] }[side];
+  const log = a.closest('.ia-body'); // a part scrolled out of the conversation gets no bubble
+  if (log) { const b = log.getBoundingClientRect(); if (y < b.top || y > b.bottom) return null; }
+  const m = size / 2;
+  return { x: Math.min(Math.max(x, m), frame.clientWidth - m), y: Math.min(Math.max(y, m), frame.clientHeight - m) };
+}
+function tickPins() {
+  const css = getComputedStyle(document.documentElement);
+  const size = parseFloat(css.getPropertyValue('--cs-marker')), gap = parseFloat(css.getPropertyValue('--space-1'));
+  let active = false;
+  pins.forEach((p) => {
+    if (!p.hot && !p.plate.matches(':hover')) return;
+    active = true;
+    let a = null;
+    try { a = p.frame.contentDocument?.querySelector(p.sel); } catch { /* demo still loading */ }
+    const at = a && pinSpot(a, p.side, size, gap, p.frame);
+    p.mk.hidden = !at;
+    if (!at) return;
+    const f = p.frame.getBoundingClientRect(), pl = p.plate.getBoundingClientRect();
+    p.mk.style.setProperty('--kr-x', `${f.left - pl.left - p.plate.clientLeft + at.x}px`);
+    p.mk.style.setProperty('--kr-y', `${f.top - pl.top - p.plate.clientTop + at.y}px`);
+  });
+  pinRaf = active ? requestAnimationFrame(tickPins) : 0;
+}
 
 csScrollNav();
 </script>

@@ -12,8 +12,8 @@
 <script src="ia.js"></script>
 <script>
 // Copy from the KPM AI file, UCM-47801 Assistant SUS: options A (modal, labelled scale), B (inline, 1–5) and
-// C (modal, 1–5). ?option=a | b | c
-const option = ['b', 'c'].includes(new URLSearchParams(location.search).get('option')) ? new URLSearchParams(location.search).get('option') : 'a';
+// C (modal, 1–5). ?option=a | b (shipped, the default) | c
+const option = ['a', 'c'].includes(new URLSearchParams(location.search).get('option')) ? new URLSearchParams(location.search).get('option') : 'b';
 const ITEMS = ['The Insights Assistant is easy to use', 'Insights Assistant’s capabilities meet my needs'];
 const LABELS = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
 const panel = new IAPanel(document.body, { badge: 'Beta' });

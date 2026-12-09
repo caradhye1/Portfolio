@@ -11,8 +11,8 @@
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
 <script>
-// Copy from the KPM AI file: UCM-54061 Adaptive Text Input ("Current State" and "Adaptive Input Demo") and
-// UCM-54062 FAB Updates v2 (Closed, On Hover, Open). ?input=fixed shows the current state.
+// Copy from the KPM AI file: Adaptive Text Input ("Current State" and "Adaptive Input Demo") and
+// FAB Updates v2 (Closed, On Hover, Open). ?input=fixed shows the current state.
 const fixed = new URLSearchParams(location.search).get('input') === 'fixed';
 const EXAMPLE = 'Create a 12-month U.S. media plan for Coca-Cola with a $10k monthly budget. Target Gen Z, Millennials, and families. Include channel mix, budget allocation, seasonal timing, retail media, creative ideas, KPIs, and measurement for brand growth and sales.';
 const panel = new IAPanel(document.body, { badge: 'Beta', adaptive: !fixed });

@@ -116,6 +116,11 @@ button:disabled { cursor: not-allowed; }
 .ia-panel { position: relative; width: var(--ia-flyout-md); max-width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--ia-surface-primary); border-radius: var(--ia-radius-lg); box-shadow: var(--ia-shadow-xl); overflow: hidden; transform-origin: bottom right; transition: transform var(--ia-duration-slow) var(--ia-easing), opacity var(--ia-duration-slow) var(--ia-easing); }
 .ia-panel[hidden] { display: flex; transform: translateY(var(--ia-size-md)) scale(0.98); opacity: 0; pointer-events: none; visibility: hidden; }
 .ia-stage.is-expanded .ia-panel { width: 100%; }
+/* Case-study framing: in a frame wider than the panel, the panel sits centered and the trigger stays under its
+   right edge, so the empty frame splits evenly on both sides. Expanded, the panel fills the frame. */
+.ia-panel { align-self: center; }
+.ia-trigger { margin-right: max(0px, calc((100% - var(--ia-flyout-md)) / 2)); }
+.ia-stage.is-expanded .ia-trigger { margin-right: 0; }
 
 /* Header */
 .ia-header { display: flex; align-items: center; justify-content: space-between; gap: var(--ia-size-sm); min-height: var(--ia-header-h); padding: var(--ia-space-12) var(--ia-size-md); border-bottom: 1px solid var(--ia-edge-light); }
@@ -269,7 +274,7 @@ button:disabled { cursor: not-allowed; }
 .ia-chip:disabled { background: var(--ia-surface-lighter); color: var(--ia-ink-light); }
 .ia-msg-text { display: flex; flex-direction: column; gap: var(--ia-size-sm); }
 
-/* Session rating (UCM-47799 Conversation Feedback, Design): a card above the input */
+/* Session rating (Conversation Feedback, Design): a card above the input */
 .ia-rating { display: flex; flex-direction: column; gap: var(--ia-size-sm); padding: var(--ia-space-12) var(--ia-size-md); border: 1px solid var(--ia-edge-light); border-radius: var(--ia-radius-md); background: var(--ia-surface-primary); }
 .ia-rating__faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ia-size-sm); }
 .ia-face { display: flex; justify-content: center; padding: var(--ia-size-xs); border: 1px solid var(--ia-border-control); border-radius: var(--ia-radius-sm); color: var(--ia-ink-darker); transition: background-color var(--ia-duration) var(--ia-easing), border-color var(--ia-duration) var(--ia-easing), box-shadow var(--ia-duration) var(--ia-easing); }
@@ -306,7 +311,7 @@ button:disabled { cursor: not-allowed; }
 .ia-progress > span { display: block; height: 100%; background: var(--ia-brand-primary); transform-origin: left; transition: transform var(--ia-duration-slow) var(--ia-easing); }
 .ia-survey__foot .ia-btn { align-self: flex-end; }
 
-/* 1–5 agreement scale (UCM-47801 Assistant SUS, options B and C) */
+/* 1–5 agreement scale (Assistant SUS, options B and C) */
 .ia-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ia-size-sm); }
 .ia-scale button { padding: var(--ia-size-xs) 0; border: 1px solid var(--ia-border-control); border-radius: var(--ia-radius-sm); color: var(--ia-ink-darker); transition: background-color var(--ia-duration) var(--ia-easing), border-color var(--ia-duration) var(--ia-easing), box-shadow var(--ia-duration) var(--ia-easing); }
 .ia-scale button:hover { border-color: var(--ia-border-control-hover); background: var(--ia-surface-lighter); }
@@ -325,7 +330,7 @@ button:disabled { cursor: not-allowed; }
 /* Beta badge, option 2: the label set inline in the brand color */
 .ia-beta-text { color: var(--ia-brand-primary); font-weight: 600; }
 
-/* Free access note (UCM-54104, Demo 1 / Demo 3): one line above the input that expands on request */
+/* Free access note (Demo 1 / Demo 3): one line above the input that expands on request */
 .ia-access { width: 100%; display: flex; flex-direction: column; gap: var(--ia-size-sm); padding: var(--ia-size-sm) var(--ia-space-12); border: 1px solid var(--ia-accent-lighter); border-radius: var(--ia-radius-md); background: var(--ia-accent-lightest); }
 .ia-access__row { display: flex; align-items: center; gap: var(--ia-size-sm); }
 .ia-access__row > span { flex: 1; }
@@ -350,12 +355,12 @@ button:disabled { cursor: not-allowed; }
 .ia-trigger[aria-expanded="false"]:hover, .ia-trigger[aria-expanded="false"]:focus-visible { padding: 0 var(--ia-size-md) 0 var(--ia-space-12); }
 .ia-trigger[aria-expanded="false"]:hover .ia-trigger__label, .ia-trigger[aria-expanded="false"]:focus-visible .ia-trigger__label { display: inline; }
 
-/* Adaptive text input (UCM-54061): one line with the send button inline, growing to five lines, then scrolling */
+/* Adaptive text input: one line with the send button inline, growing to five lines, then scrolling */
 .ia-field--adaptive { flex-direction: row; align-items: flex-end; gap: var(--ia-size-sm); }
 .ia-field--adaptive .ia-textarea { min-height: calc(var(--ia-body-md-lh) + var(--ia-size-sm)); max-height: calc(var(--ia-body-md-lh) * 5 + var(--ia-size-sm)); overflow-y: auto; scrollbar-width: thin; }
 .ia-field--adaptive .ia-field__row { flex: none; }
 
-/* Chat history list (UCM-49946) */
+/* Chat history list */
 .ia-history { display: flex; flex-direction: column; gap: var(--ia-size-xs); list-style: none; }
 .ia-history button { width: 100%; display: flex; flex-direction: column; gap: var(--ia-size-xs); padding: var(--ia-size-sm); border-radius: var(--ia-radius-md); text-align: left; transition: background-color var(--ia-duration) var(--ia-easing), box-shadow var(--ia-duration) var(--ia-easing); }
 .ia-history button:hover { background: var(--ia-surface-lighter); }

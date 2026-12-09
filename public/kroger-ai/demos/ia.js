@@ -101,7 +101,7 @@ class IAPanel {
     }
     if (focus && open) this.textarea.focus({ preventScroll: true });
   }
-  // Only the adaptive input grows with its text (UCM-54061); the standard field keeps Meridian's fixed height
+  // Only the adaptive input grows with its text; the standard field keeps Meridian's fixed height
   fit() { if (!this.opts.adaptive) return; this.textarea.style.height = 'auto'; this.textarea.style.height = `${this.textarea.scrollHeight}px`; }
   scroll() { this.body.scrollTo({ top: this.body.scrollHeight, behavior: IA_REDUCE.matches ? 'auto' : 'smooth' }); }
   add(node) { this.body.append(node); this.scroll(); return node; }

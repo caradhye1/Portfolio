@@ -11,7 +11,7 @@
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
 <script>
-// Copy from the KPM AI file, UCM-43472 Response Clarity: "Problem to solve" (Current State, Future State) and
+// Copy from the KPM AI file, Response Clarity: "Problem to solve" (Current State, Future State) and
 // "Selector Transformation". ?state=before renders the current state as a static comparison.
 const state = new URLSearchParams(location.search).get('state') === 'before' ? 'before' : 'after';
 const GOALS = ['Launching a new product', 'Driving trial', 'Re-engaging lapsed buyers', 'Building brand awareness', 'Growing loyalty', 'Something else'];
@@ -23,7 +23,7 @@ function before() {
   panel.out('<p>I’ll guide you through building your media plan step by step. First up: What is the main business goal you’re trying to achieve? Some examples: launching a new product, driving trial, re-engaging lapsed buyers, building brand awareness, or growing loyalty.</p>', { helpful: true });
   // The current state is a reference, not a demo: nothing here responds.
   document.body.inert = true;
-  document.body.setAttribute('aria-label', 'Current state, static comparison');
+  document.body.setAttribute('aria-label', 'Explored option, static comparison');
 }
 
 async function after() {

@@ -155,3 +155,14 @@ body { background: var(--color-bg); color: var(--color-text); }
   .cs-wrap, .cs-scrollnav { display: none; }
   .cs-narrow { display: flex; flex-direction: column; gap: var(--space-4); justify-content: center; min-height: 100vh; padding: var(--space-6) var(--space-5); }
 }
+
+/* Card and hero image transitions. Each page gives its hero image the view-transition-name of its homepage card
+   image, cover-<slug> (src/caseStudyNav.js), so opening the case study from the card moves the image into the hero
+   while the page changes around it, and going back moves it into the card again. Cross-document view transitions:
+   Chrome, Edge and Safari; other browsers, and reduced motion, just load the page. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*) { animation-duration: var(--cs-duration-slow); animation-timing-function: var(--cs-easing); }
+/* Opening a case study, the homepage fades out quickly and the case study fades in behind it, so through the move
+   the image is the one thing in full view */
+::view-transition-old(root) { animation-duration: var(--cs-duration); }
+::view-transition-new(root) { animation-duration: var(--cs-duration); animation-delay: calc(var(--cs-duration-slow) - var(--cs-duration)); }

@@ -95,6 +95,12 @@
   border-radius: 20px;
 }
 
+.projects-tab-outcome {
+  font-size: var(--text-sm);
+  color: var(--color-text-light);
+  line-height: 1.4;
+}
+
 .projects-tab--active .projects-tab-subtitle {
   color: #111;
 }
@@ -106,6 +112,11 @@
 /* ── Tab panel / image area ── */
 .projects-tab-panel {
   animation: tabFadeIn 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+/* Coming back from a case study: the card is already in place, and the image moves into it */
+.projects-tab-panel--settled {
+  animation: none;
 }
 
 @keyframes tabFadeIn {
@@ -142,14 +153,28 @@
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
 }
 
+/* The image element is exactly the picture, with no letterboxing inside it, so its view-transition snapshot
+   matches the case study's hero image and one moves into the other without a double image */
 .projects-tab-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  padding: 16px;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+/* Hosted case studies are real page loads. With both pages opted in, the browser moves the card image into the
+   case study's hero and back again (names in Projects.jsx and on each hosted page; see caseStudyNav.js). The
+   in-app case studies use React Router's view transitions instead, which need no opt-in. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }
 
 /* ── Lock icon ── */

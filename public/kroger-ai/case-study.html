@@ -21,7 +21,8 @@ catch { document.documentElement.classList.add('is-locked'); }
   /* PROPOSED: sizes of the embedded product demos (Meridian panel 480px + its stage padding) */
   --kr-demo-w: 560px;
   --kr-demo-h: 700px;
-  --kr-hero-h: 720px;
+  /* PROPOSED: the hero image's width, the same as the homepage card image (Projects.css .projects-tab-image-wrap) */
+  --kr-cover-w: 900px;
   /* PROPOSED: password card width, the same as the portfolio's password modal (Projects.css .pw-modal) */
   --kr-gate-w: 380px;
 }
@@ -53,10 +54,13 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
 .kr-head .cs-h2 { max-width: none; }
 .kr-head__body { display: flex; flex-direction: column; gap: var(--space-4); }
 
-/* Hero: the introduction centered against the live product */
-.kr-hero { grid-template-columns: minmax(0, 1fr) var(--kr-demo-w); align-items: center; }
+/* Hero: the homepage card image, then the introduction on the shared grid. The image carries the card image's
+   view-transition-name, so it moves between the two (transition rules at the end of cs-kit.css). */
+.kr-cover { display: flex; justify-content: center; margin-top: var(--space-5); padding: var(--space-5); background: var(--color-bg-cream); }
+.kr-cover .kr-cover__img { width: 100%; max-width: var(--kr-cover-w); border-radius: 0; view-transition-name: cover-kroger-ai; }
+.kr-intro { align-items: start; padding-top: var(--space-8); }
+.kr-intro .cs-lede { max-width: none; }
 .kr-demo { display: block; width: 100%; height: var(--kr-demo-h); border: 0; border-radius: var(--cs-radius-sm); background: var(--color-bg); }
-.kr-demo--hero { height: var(--kr-hero-h); }
 .kr-try { display: flex; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--text-sm); line-height: 1.45; color: var(--color-text); }
 .kr-try::before { content: ""; flex: none; width: var(--space-5); height: var(--space-4); margin-top: calc(var(--space-1) / 2); border: 2px dashed var(--color-text); border-radius: var(--space-1); background: var(--color-accent-yellow-light); }
 
@@ -111,10 +115,10 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
 .cs-plate .cs-marker.kr-marker[hidden] { display: none; }
 
 @media (max-width: 1100px) {
-  .kr-grid, .kr-hero, .kr-approach, .kr-duo { grid-template-columns: minmax(0, 1fr); }
+  .kr-grid, .kr-approach, .kr-duo { grid-template-columns: minmax(0, 1fr); }
   .kr-head { gap: var(--space-4); }
   .kr-split--flip > .cs-figure, .kr-split--flip > .kr-notes { grid-column: auto; grid-row: auto; }
-  .kr-hero .cs-figure, .kr-split:not(.kr-split--flip) .cs-figure, .kr-col { max-width: var(--kr-demo-w); }
+  .kr-split:not(.kr-split--flip) .cs-figure, .kr-col { max-width: var(--kr-demo-w); }
   .kr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
@@ -160,9 +164,12 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
   </a>
 
   <header id="s-top" data-nav="Overview">
-    <div class="cs-hero kr-hero">
-      <div class="cs-hero__text">
-        <h1 class="cs-h1">Kroger AI Insights</h1>
+    <div class="cs-plate kr-cover">
+      <img class="kr-cover__img" src="/uploads/kroger-ai-insights-card.png" width="1600" height="1000" fetchpriority="high" decoding="sync" alt="Kroger AI Insights. Three Insights Assistant panels: a greeting with starter questions, a table inside a reply, and guided choices.">
+    </div>
+    <div class="kr-grid kr-intro">
+      <h1 class="cs-h1">Kroger AI Insights</h1>
+      <div class="kr-head__body">
         <p class="cs-lede">In FY2026, 84.51° started bringing AI into its products for the first time, and I got to lead the design of Insights Assistant. It’s a chat panel inside 84.51° Stratum where CPG suppliers can ask about their business performance in plain language and get a clear answer back. I was part of it from the early competitive analysis all the way through the public beta.</p>
         <dl class="cs-meta">
           <div><dt>Role</dt><dd>Lead Product Designer</dd></div>
@@ -171,11 +178,6 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
           <div><dt>Platform</dt><dd>84.51° Stratum</dd></div>
         </dl>
       </div>
-      <figure class="cs-figure">
-        <div class="cs-plate"><iframe class="kr-demo kr-demo--hero" src="/kroger-ai/demos/hero.html" title="Live demo: Insights Assistant answering a question"></iframe></div>
-        <figcaption class="cs-caption">Insights Assistant, live demo</figcaption>
-        <p class="kr-try">Try it: click the suggested question to see how the assistant answers.</p>
-      </figure>
     </div>
   </header>
 

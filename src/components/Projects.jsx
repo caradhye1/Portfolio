@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Projects.css';
 import { DoodleFlowchart, DoodlePencil, DoodleGear } from './Doodles';
@@ -6,6 +6,7 @@ import { useAdminContent } from '../admin/useAdminContent.js';
 import { EditableText } from '../admin/EditableText.jsx';
 import { EditableImage } from '../admin/EditableImage.jsx';
 import { useAdmin } from '../admin/AdminContext.jsx';
+import { openCaseStudy, coverTransitionName, forgetReturn, keepInView, placeCard } from '../caseStudyNav';
 
 const PROTECTED_SLUGS = { 'dte-insight': 'Chin-May1', 'kroger-ai': 'Chin-May1' };
 const isUnlocked = (slug) => { try { return sessionStorage.getItem(`unlocked_${slug}`) === 'true'; } catch { return false; } };
@@ -14,7 +15,7 @@ const FALLBACK_PROJECTS = [
   {
     title: 'Yonder AI',
     subtitle: 'Social Media Intelligence for Brands',
-    image: 'https://static.wixstatic.com/media/a0fcc9_9f1a4ccb5cc041a39e4aa64b813167b1~mv2.jpg',
+    image: '/uploads/yonder-ai-narrative-card.png',
     wip: false,
     slug: 'yonder-ai',
   },
@@ -33,18 +34,18 @@ const FALLBACK_PROJECTS = [
     slug: 'dte-insight',
   },
   {
+    title: 'Upwork Browse Experience',
+    subtitle: 'Improving Discovery for Clients',
+    image: '/uploads/Universal Browse UX Review 3.png',
+    wip: false,
+    slug: 'upwork-browse',
+  },
+  {
     title: 'Upwork Profile Preview',
     subtitle: 'Rethinking Freelancer Presentation',
     image: 'https://static.wixstatic.com/media/a0fcc9_1b1da8fd7a07459587247c0a6da0ad80~mv2.png',
     wip: true,
     slug: 'upwork-profile',
-  },
-  {
-    title: 'Upwork Browse Experience',
-    subtitle: 'Improving Discovery for Clients',
-    image: 'https://static.wixstatic.com/media/a0fcc9_79d3c6babb62478491113759229886d4~mv2.png',
-    wip: true,
-    slug: 'upwork-browse',
   },
   {
     title: 'Kroger AI Insights',
@@ -55,11 +56,20 @@ const FALLBACK_PROJECTS = [
   },
 ];
 
-export default function Projects() {
+// The first paint uses FALLBACK_PROJECTS until the content API answers, so keep it in the same order as
+// server/data/projects.json. The active card is kept by slug, so it stays put if the order ever differs.
+//
+// returning: { slug, top } for the case study the visitor is coming back from (see HomePage). Its card is selected
+// and scrolled back to where it was in the same render, so the browser can move the hero image back into it.
+export default function Projects({ returning = null }) {
+  const returnSlug = returning?.slug ?? null;
   const navigate = useNavigate();
   const { data, loading, updateField } = useAdminContent('projects');
+  // Load case studies ahead of a click, so an in-app case study opens with its hero image already rendered
+  useAdminContent('caseStudies');
   const { isAdmin } = useAdmin();
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeSlug, setActiveSlug] = useState(returnSlug);
+  const imageWrapRef = useRef(null);
   const [animKey, setAnimKey] = useState(0);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -68,6 +78,13 @@ export default function Projects() {
   const passwordInputRef = useRef(null);
 
   const projects = data ?? FALLBACK_PROJECTS;
+  const activeIdx = Math.max(0, projects.findIndex((p) => p.slug === activeSlug));
+
+  useLayoutEffect(() => {
+    if (!returning) return undefined;
+    forgetReturn();
+    return keepInView(() => imageWrapRef.current, (el) => placeCard(el, returning.top));
+  }, [returning]);
 
   useEffect(() => {
     if (showPasswordModal) {
@@ -77,7 +94,7 @@ export default function Projects() {
 
   const handleTabClick = (i) => {
     if (i === activeIdx) return;
-    setActiveIdx(i);
+    setActiveSlug(projects[i].slug);
     setAnimKey((k) => k + 1);
   };
 
@@ -88,12 +105,14 @@ export default function Projects() {
     setShowPasswordModal(true);
   };
 
+  const openStudy = (slug) => openCaseStudy(slug, navigate, imageWrapRef.current?.getBoundingClientRect().top);
+
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
     if (passwordInput === PROTECTED_SLUGS[pendingSlug]) {
       try { sessionStorage.setItem(`unlocked_${pendingSlug}`, 'true'); } catch {}
       setShowPasswordModal(false);
-      navigate(`/case-study/${pendingSlug}`);
+      openStudy(pendingSlug);
     } else {
       setPasswordError(true);
       setPasswordInput('');
@@ -107,7 +126,7 @@ export default function Projects() {
     if (PROTECTED_SLUGS[slug] && !isUnlocked(slug)) {
       openPasswordModal(slug);
     } else {
-      navigate(`/case-study/${slug}`);
+      openStudy(slug);
     }
   };
 
@@ -160,17 +179,29 @@ export default function Projects() {
                   )}
                   {project.wip && <span className="projects-tab-wip">WIP</span>}
                 </span>
+                {/* An outcome still marked [COPY TBD] shows only in admin mode, where it can be filled in */}
+                {project.outcome && (isAdmin || !project.outcome.includes('[COPY TBD]')) && (
+                  <span className="projects-tab-outcome">
+                    {isAdmin ? (
+                      <EditableText
+                        value={project.outcome}
+                        onSave={(val) => updateField(`${i}.outcome`, val)}
+                        multiline={false}
+                      />
+                    ) : project.outcome}
+                  </span>
+                )}
               </button>
             ))}
           </div>
 
-          <div className="projects-tab-panel" key={animKey}>
+          <div className={`projects-tab-panel${returnSlug && animKey === 0 ? ' projects-tab-panel--settled' : ''}`} key={animKey}>
             <a
               href={`/case-study/${active.slug}`}
               onClick={handleViewStudy}
               className="projects-tab-image-link"
             >
-              <div className="projects-tab-image-wrap">
+              <div className="projects-tab-image-wrap" ref={imageWrapRef}>
                 {isAdmin ? (
                   <EditableImage
                     src={active.image}
@@ -179,7 +210,13 @@ export default function Projects() {
                     onSrcChange={(url) => updateField(`${activeIdx}.image`, url)}
                   />
                 ) : (
-                  <img src={active.image} alt={active.title} className="projects-tab-img" />
+                  // Shares its view-transition-name with the case study's hero image (see caseStudyNav.js)
+                  <img
+                    src={active.image}
+                    alt={active.title}
+                    className="projects-tab-img"
+                    style={{ viewTransitionName: coverTransitionName(active.slug) }}
+                  />
                 )}
               </div>
             </a>

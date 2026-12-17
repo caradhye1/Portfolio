@@ -13,7 +13,9 @@ import { adminApi } from './adminApi.js';
  */
 export function useAdminContent(type) {
   const { isAdmin, pendingChanges, contentCache, cacheContent, stageChange } = useAdmin();
-  const [loading, setLoading] = useState(true);
+  // Content that is already cached renders in the first pass. A case study opened from its homepage card needs its
+  // hero image there for the card-to-hero view transition.
+  const [loading, setLoading] = useState(() => contentCache[type] === undefined);
   const [error, setError] = useState(null);
 
   useEffect(() => {

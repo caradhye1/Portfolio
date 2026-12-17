@@ -2,13 +2,15 @@
   {
     "title": "Yonder AI",
     "subtitle": "Social Media Intelligence for Brands",
-    "image": "https://static.wixstatic.com/media/a0fcc9_9f1a4ccb5cc041a39e4aa64b813167b1~mv2.jpg",
+    "outcome": "0→1 product, 25+ pages in 14 months. Acquired by Primer AI.",
+    "image": "/uploads/yonder-ai-narrative-card.png",
     "wip": false,
     "slug": "yonder-ai"
   },
   {
     "title": "Right Reach",
     "subtitle": "Online Financial Assessment App by Greenpath Financial Wellness",
+    "outcome": "$315k in client value in its first 3 weeks",
     "image": "https://static.wixstatic.com/media/a0fcc9_e8b3630664fc47f99466a8055858d52b~mv2.png",
     "wip": false,
     "slug": "right-reach"
@@ -16,6 +18,7 @@
   {
     "title": "DTE Insight",
     "subtitle": "Energy Management App for Behavioral Savings",
+    "outcome": "Biggest savings in DTE's history, proven in a 7,379-household trial",
     "image": "https://static.wixstatic.com/media/a0fcc9_49c6223098b8453a9970025226668027~mv2.png",
     "wip": false,
     "slug": "dte-insight"
@@ -23,6 +26,7 @@
   {
     "title": "Upwork Browse Experience",
     "subtitle": "Improving Discovery for Clients",
+    "outcome": "[COPY TBD]",
     "image": "/uploads/Universal Browse UX Review 3.png",
     "wip": false,
     "slug": "upwork-browse"
@@ -30,6 +34,7 @@
   {
     "title": "Upwork Profile Preview",
     "subtitle": "Rethinking Freelancer Presentation",
+    "outcome": "[COPY TBD]",
     "image": "https://static.wixstatic.com/media/a0fcc9_1b1da8fd7a07459587247c0a6da0ad80~mv2.png",
     "wip": true,
     "slug": "upwork-profile"
@@ -37,6 +42,7 @@
   {
     "title": "Kroger AI Insights",
     "subtitle": "First to Market AI Insights for CPGs",
+    "outcome": "42% of 6,000 Stratum users adopted it within 2 months of beta",
     "image": "/uploads/kroger-ai-insights-card.png",
     "wip": true,
     "slug": "kroger-ai"

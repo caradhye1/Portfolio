@@ -28,6 +28,10 @@
 }
 .cs-wfs--spaced { margin-top: var(--space-8); }
 
+/* The hero image carries its homepage card image's view-transition-name, so it moves between the two
+   (transition rules at the end of cs-kit.css) */
+.cs-hero .cs-plate img { view-transition-name: cover-upwork-browse; }
+
 /* Approach: approach and vision side by side, focus and principles across the full width */
 .cs-approach { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: start; }
 .cs-approach .cs-quote { margin-top: var(--space-6); }

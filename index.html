@@ -5,9 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chin-May Portfolio</title>
+    <script>
+      // Coming back from a hosted case study, the browser moves its hero image into the homepage card (a
+      // cross-document view transition). That needs the app on screen in the first frame, which blocking="render"
+      // below gives where it is supported. Elsewhere the page would be empty, so the page just loads.
+      addEventListener('pagereveal', (e) => {
+        if (e.viewTransition && !document.querySelector('#root > *')) e.viewTransition.skipTransition();
+      });
+    </script>
+    <!-- In the head, so it can hold the first paint until the app has rendered (src/main.jsx renders synchronously) -->
+    <script type="module" src="/src/main.jsx" blocking="render"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

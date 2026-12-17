@@ -7,6 +7,7 @@ import { EditableText } from '../admin/EditableText.jsx';
 import { EditableImage } from '../admin/EditableImage.jsx';
 import { useAdmin } from '../admin/AdminContext.jsx';
 import CaseStudyStory from '../components/CaseStudyStory.jsx';
+import { coverTransitionName, prefersReducedMotion } from '../caseStudyNav';
 
 // Render one paragraph or an array of paragraphs. Accepts string | string[].
 function renderParagraphs(text, className = 'cs-row-body') {
@@ -189,7 +190,8 @@ export default function CaseStudyPage() {
 
   const goToProjects = (e) => {
     e.preventDefault();
-    navigate('/', { state: { scrollTo: 'projects' } });
+    // Runs the card transition in reverse: the hero image moves back into this case study's card
+    navigate('/', { state: { scrollTo: 'projects' }, viewTransition: !prefersReducedMotion() });
   };
 
   const scrollToTop = () => {
@@ -334,7 +336,11 @@ export default function CaseStudyPage() {
                   <img
                     src={study.heroImage}
                     alt={study.title}
-                    style={study.heroScale ? { transform: `scale(${study.heroScale})`, transformOrigin: 'center center' } : undefined}
+                    // Same view-transition-name as this case study's homepage card image
+                    style={{
+                      viewTransitionName: coverTransitionName(slug),
+                      ...(study.heroScale ? { transform: `scale(${study.heroScale})`, transformOrigin: 'center center' } : {}),
+                    }}
                   />
                 )}
               </div>
@@ -796,7 +802,7 @@ export default function CaseStudyPage() {
               onSrcChange={(url) => update('heroImage', url)}
             />
           ) : (
-            <img src={study.heroImage} alt={study.title} />
+            <img src={study.heroImage} alt={study.title} style={{ viewTransitionName: coverTransitionName(slug) }} />
           )}
         </div>
 

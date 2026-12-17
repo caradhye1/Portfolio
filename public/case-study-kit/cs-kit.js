@@ -95,3 +95,10 @@ function csScrollNav() {
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 }
+
+// Going back to the homepage, the browser moves the hero image back into its card (see the end of cs-kit.css).
+// Anywhere else, the page just loads.
+addEventListener('pageswap', (e) => {
+  const to = e.activation?.entry?.url;
+  if (e.viewTransition && (!to || new URL(to).pathname !== '/')) e.viewTransition.skipTransition();
+});

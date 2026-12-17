@@ -775,14 +775,19 @@ html { scroll-behavior: smooth; }
 
 /* Hero */
 .cs-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-10); align-items: center; padding-top: var(--space-11); padding-bottom: var(--space-10); }
+/* The hero image is the homepage card image and carries its view-transition-name, so opening the case study from the
+   card moves the image into place while the page changes around it, and going back moves it into the card again.
+   Cross-document view transitions: Chrome, Edge and Safari; other browsers, and reduced motion, just load the page. */
+.cs-hero__cover { display: block; width: 100%; height: auto; border-radius: var(--radius-xl); box-shadow: var(--shadow-md); view-transition-name: cover-yonder-ai; }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*) { animation-duration: var(--duration-slow); animation-timing-function: var(--easing-standard); }
+/* Opening the case study, the homepage fades out quickly and this page fades in behind it, so through the move the
+   image is the one thing in full view */
+::view-transition-old(root) { animation-duration: var(--duration-base); }
+::view-transition-new(root) { animation-duration: var(--duration-base); animation-delay: calc(var(--duration-slow) - var(--duration-base)); }
 .cs-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--size-aside), 1fr)); gap: var(--space-7); padding-top: var(--space-8); padding-bottom: var(--space-10); }
 .cs-meta > div { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-4); border-top: var(--border-width-thick) solid var(--color-border-strong); }
 .cs-meta dd { font-size: var(--font-size-h3); line-height: var(--line-height-h3); color: var(--color-text-primary); }
-.qa { display: flex; flex-direction: column; }
-.qa__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; padding: var(--space-4) var(--space-3); margin: var(--space-0) calc(var(--space-3) * -1); border-radius: var(--radius-md); border-top: var(--border-width-thin) solid var(--color-border-subtle); color: inherit; text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard); }
-.qa__row:hover { background: var(--color-action-surface); }
-.qa__row:active { background: var(--color-action-surface-hover); }
-.qa__row .icon { grid-row: span 2; color: var(--color-action); }
 
 /* Chapters */
 .chapter { padding: var(--space-11) var(--space-0); border-top: var(--border-width-thin) solid var(--color-border-subtle); scroll-margin-top: var(--size-topbar); }
@@ -980,26 +985,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
       <a class="btn btn--secondary btn--lg" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">See the design system<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
   </div>
-  <div class="demo">
-    <div class="demo__bar"><span class="text-overline">One narrative, four answers</span><span class="badge badge--outline">Live components</span></div>
-    <div class="demo__stage">
-      <article class="card stack">
-        <div class="stack stack--tight">
-          <h2 class="text-h2">McDonalds, TigrayGenocide</h2>
-          <div class="cluster">
-            <span class="badge badge--impact-high"><span class="level level--3" aria-hidden="true"><i></i><i></i><i></i></span>High impact</span>
-            <span class="badge badge--outline"><svg class="icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Falling</span>
-          </div>
-        </div>
-        <nav class="qa" aria-label="The four questions, answered for this narrative">
-          <a class="qa__row" href="#analysis" data-open-tab="who"><span class="text-h3">Who is involved?</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="text-small">QAnon, Fringe Trolls and Antifa</span></a>
-          <a class="qa__row" href="#analysis" data-open-tab="care"><span class="text-h3">Should I care?</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="text-small">Inauthenticity is 21% against a typical 20%</span></a>
-          <a class="qa__row" href="#analysis" data-open-tab="why"><span class="text-h3">Why is this happening?</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="text-small">Public engagement peaked on Apr 29 and is falling</span></a>
-          <a class="qa__row" href="#analysis" data-open-tab="what"><span class="text-h3">What can I do?</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="text-small">Set an alert, brief the team, track the conversation</span></a>
-        </nav>
-      </article>
-    </div>
-  </div>
+  <img class="cs-hero__cover" src="/uploads/yonder-ai-narrative-card.png" width="1600" height="1000" fetchpriority="high" alt="Narrative Analysis in the Yonder AI prototype: a week of engagement for the McDonalds, TigrayGenocide narrative, stacked by faction (QAnon, Fringe Trolls, Antifa), with the four questions as tabs above the chart.">
 </header>
 
 <dl class="cs-wrap cs-meta">
@@ -1278,6 +1264,11 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
 
 <script>
+// Going back to the homepage, the browser moves the hero image back into its card. Anywhere else, the page just loads.
+addEventListener('pageswap', (e) => {
+  const to = e.activation?.entry?.url;
+  if (e.viewTransition && (!to || new URL(to).pathname !== '/')) e.viewTransition.skipTransition();
+});
 /* Case-study demos. Sample data matches the prototype (index.html) and is illustrative. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -581,32 +581,6 @@
       }
     ]
   },
-  "upwork-profile": {
-    "title": "Upwork Profile Preview",
-    "subtitle": "Rethinking Freelancer Presentation",
-    "heroImage": "https://static.wixstatic.com/media/a0fcc9_1b1da8fd7a07459587247c0a6da0ad80~mv2.png",
-    "role": "Product Designer",
-    "team": "Product squad of 6",
-    "wip": true,
-    "overview": "The Upwork Profile Preview project reimagined how freelancers present themselves to potential clients. The goal was to surface the most relevant information earlier in the browsing experience, helping clients make faster and more confident hiring decisions.",
-    "sections": [
-      {
-        "type": "text",
-        "heading": "The Challenge",
-        "text": "Clients on Upwork spent significant time clicking in and out of freelancer profiles to compare candidates. The existing profile preview showed limited information, forcing clients into a tedious back-and-forth flow that slowed down hiring decisions."
-      },
-      {
-        "type": "text",
-        "heading": "My Role",
-        "text": "I designed the expanded profile preview that surfaces key decision-making information — portfolio samples, success rate, skills, and availability — without requiring a full page navigation. The design balances information density with scannability."
-      },
-      {
-        "type": "text",
-        "heading": "Design Approach",
-        "text": "The redesigned preview uses a structured layout that prioritizes the information clients told us they value most: relevant work samples, earnings history, and skill endorsements. Progressive disclosure reveals deeper details on interaction."
-      }
-    ]
-  },
   "upwork-browse": {
     "fullWidth": true,
     "title": "Upwork Browse Experience",

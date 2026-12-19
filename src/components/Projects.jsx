@@ -17,6 +17,20 @@ const FALLBACK_PROJECTS = [
     slug: 'yonder-ai',
   },
   {
+    title: 'Upwork Browse Experience',
+    subtitle: 'Improving Discovery for Clients',
+    image: '/uploads/Universal Browse UX Review 3.png',
+    wip: false,
+    slug: 'upwork-browse',
+  },
+  {
+    title: 'Kroger AI Insights',
+    subtitle: 'First to Market AI Insights for CPGs',
+    image: '/uploads/kroger-ai-insights-card.png',
+    wip: true,
+    slug: 'kroger-ai',
+  },
+  {
     title: 'Right Reach',
     subtitle: 'Online Financial Assessment App by Greenpath Financial Wellness',
     image: 'https://static.wixstatic.com/media/a0fcc9_e8b3630664fc47f99466a8055858d52b~mv2.png',
@@ -29,27 +43,6 @@ const FALLBACK_PROJECTS = [
     image: 'https://static.wixstatic.com/media/a0fcc9_49c6223098b8453a9970025226668027~mv2.png',
     wip: false,
     slug: 'dte-insight',
-  },
-  {
-    title: 'Upwork Browse Experience',
-    subtitle: 'Improving Discovery for Clients',
-    image: '/uploads/Universal Browse UX Review 3.png',
-    wip: false,
-    slug: 'upwork-browse',
-  },
-  {
-    title: 'Upwork Profile Preview',
-    subtitle: 'Rethinking Freelancer Presentation',
-    image: 'https://static.wixstatic.com/media/a0fcc9_1b1da8fd7a07459587247c0a6da0ad80~mv2.png',
-    wip: true,
-    slug: 'upwork-profile',
-  },
-  {
-    title: 'Kroger AI Insights',
-    subtitle: 'First to Market AI Insights for CPGs',
-    image: '/uploads/kroger-ai-insights-card.png',
-    wip: true,
-    slug: 'kroger-ai',
   },
 ];
 

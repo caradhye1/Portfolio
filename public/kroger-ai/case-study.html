@@ -6,13 +6,6 @@
 <title>Kroger AI Insights Case Study</title>
 <meta name="description" content="How I designed Insights Assistant, the first AI feature in 84.51° Stratum, and the thinking behind each design decision.">
 <!-- Portfolio design system: Geist and the tokens in src/index.css. Product demos are separate files (Meridian), embedded below. -->
-<script>
-// Password gate, shared with the DTE Insights case study: the portfolio's Projects modal sets the same
-// sessionStorage key, so a visitor who unlocked on the home page goes straight in. Runs before the body
-// is parsed so locked content never flashes.
-try { if (sessionStorage.getItem('unlocked_kroger-ai') !== 'true') document.documentElement.classList.add('is-locked'); }
-catch { document.documentElement.classList.add('is-locked'); }
-</script>
 <link rel="stylesheet" href="/case-study-kit/portfolio.css">
 <link rel="stylesheet" href="/case-study-kit/cs-kit.css">
 <style>
@@ -23,28 +16,7 @@ catch { document.documentElement.classList.add('is-locked'); }
   --kr-demo-h: 700px;
   /* PROPOSED: the hero image's width, the same as the homepage card image (Projects.css .projects-tab-image-wrap) */
   --kr-cover-w: 900px;
-  /* PROPOSED: password card width, the same as the portfolio's password modal (Projects.css .pw-modal) */
-  --kr-gate-w: 380px;
 }
-
-/* Password gate: the portfolio's password modal, as a page of its own */
-.kr-gate { display: none; }
-html.is-locked body { background: var(--color-bg-cream); }
-html.is-locked .cs-wrap, html.is-locked .cs-scrollnav, html.is-locked .cs-narrow { display: none; }
-html.is-locked .kr-gate { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--space-5); }
-.kr-gate__card { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; max-width: var(--kr-gate-w); padding: var(--space-7); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--cs-radius-md); text-align: center; }
-.kr-gate__lock { width: var(--space-6); height: var(--space-6); margin-bottom: var(--space-2); color: var(--color-text-light); }
-.kr-gate__form { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; margin-top: var(--space-3); }
-.kr-gate__input { width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-text-muted); border-radius: var(--cs-radius-sm); background: var(--color-bg); font: inherit; font-size: var(--text-base); color: var(--color-text); transition: border-color var(--cs-duration) var(--cs-easing); }
-.kr-gate__input::placeholder { color: var(--color-text-light); }
-.kr-gate__input:hover { border-color: var(--color-text-light); }
-.kr-gate__input:focus-visible, .kr-gate__input[aria-invalid="true"] { border-color: var(--color-text); }
-.kr-gate__input:disabled { background: var(--color-bg-cream); cursor: not-allowed; }
-.kr-gate__error { margin-top: calc(var(--space-2) * -1); font-size: var(--text-sm); font-weight: 500; color: var(--color-text); text-align: left; }
-.kr-gate__form .btn-primary { width: 100%; }
-.kr-gate__form .btn-primary:active { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
-.kr-gate__form .btn-primary:disabled { background: var(--color-text-light); border-color: var(--color-text-light); color: var(--color-bg); cursor: progress; }
-.kr-gate .cs-back { margin: var(--space-3) 0 0; }
 
 /* Layout: every section sits on one two-column grid, the heading on the left (5fr) and the wider column on the
    right (7fr), so headings, demos and notes line up from section to section. Pairs of demos split the width
@@ -124,26 +96,6 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
 </style>
 </head>
 <body>
-<div class="kr-gate">
-  <div class="kr-gate__card">
-    <svg class="kr-gate__lock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="11" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    <h1 class="cs-h3">Password required</h1>
-    <p class="cs-small">This case study is password protected.</p>
-    <form class="kr-gate__form" id="gate-form" novalidate>
-      <input class="kr-gate__input" id="gate-input" type="password" placeholder="Enter password" autocomplete="off" aria-label="Password" aria-describedby="gate-error">
-      <p class="kr-gate__error" id="gate-error" role="alert" hidden>Incorrect password</p>
-      <button class="btn-primary" type="submit">View case study</button>
-    </form>
-    <a class="cs-back" href="/#projects">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Back to Case Studies
-    </a>
-  </div>
-</div>
-
 <div class="cs-narrow" role="note">
   <h1 class="cs-h3 cs-h3--lg">Kroger AI Insights</h1>
   <p class="cs-body">This page is designed for a wider screen, at least 768 pixels wide. Please open it on a tablet or computer.</p>
@@ -430,34 +382,6 @@ html.is-locked .kr-gate { display: flex; align-items: center; justify-content: c
 
 <script src="/case-study-kit/cs-kit.js"></script>
 <script>
-// Password gate. The password is the DTE Insights one (PROTECTED_SLUGS in src/components/Projects.jsx);
-// only its SHA-256 is kept here. To change it: node -e "console.log(require('crypto').createHash('sha256').update('NEW').digest('hex'))"
-// This hides the page from casual visitors, the same as the DTE gate; it is not server-side protection.
-if (document.documentElement.classList.contains('is-locked')) {
-  const GATE_HASH = 'ec561041a17605602926c98c3561cfcc24ecff125353c11d148cb96f13fe1b12';
-  const form = document.getElementById('gate-form'), input = document.getElementById('gate-input');
-  const error = document.getElementById('gate-error'), submit = form.querySelector('button');
-  const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  input.focus();
-  input.addEventListener('input', () => { error.hidden = true; input.removeAttribute('aria-invalid'); });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    submit.disabled = true;
-    const ok = (await sha256(input.value)) === GATE_HASH;
-    if (ok) {
-      // Reload like the DTE gate; where storage is blocked, unlock in place for this visit instead
-      try { sessionStorage.setItem('unlocked_kroger-ai', 'true'); location.reload(); }
-      catch { document.documentElement.classList.remove('is-locked'); layout(); }
-      return;
-    }
-    submit.disabled = false;
-    input.value = '';
-    input.setAttribute('aria-invalid', 'true');
-    error.hidden = false;
-    input.focus();
-  });
-}
-
 csCrumbs('Kroger AI Insights');
 
 // Insight ladder: one level selected at a time, and the steps below it show as climbed

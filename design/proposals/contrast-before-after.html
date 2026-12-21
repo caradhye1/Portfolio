@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  Yonder design system — contrast fix proposal, rendered comparison.
+  System: YONDER (Heebo, purple). Companion to 2026-11-contrast-fixes.md.
+
+  INTENTIONAL EXCEPTIONS to design/DESIGN.md, declared per its rule 5:
+  1. The "before" column deliberately renders failing colour pairs. That is the subject of the page.
+  2. Ratio chips use two colours not in the system (--ok / --no) because the system's own red and green
+     are what is under review here; using them would be circular. They are local to this proposal page
+     and must not be copied into product UI.
+  Everything else uses Yonder tokens, declared in :root below with role names.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contrast Fix Proposal — Yonder</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ── Yonder tokens, role-named ───────────────────────── */
+  --font: 'Heebo', sans-serif;
+  --brand-primary:#7c3aed;
+  --brand-primary-selected-surface:#ede9fe;
+  --brand-primary-hover-surface:#f5f3ff;
+
+  --text-primary:#111827;
+  --text-strong:#1f2937;
+  --text-label:#374151;
+  --text-body:#4b5563;
+  --text-secondary:#6b7280;
+  --text-muted:#9ca3af;
+
+  --surface-raised:#ffffff;
+  --surface-sunken:#f9fafb;
+  --border-default:#e5e7eb;
+  --border-subtle:#f3f4f6;
+
+  --radius-md:9px;
+  --radius-lg:10px;
+  --radius-card:12px;
+  --radius-panel:14px;
+  --radius-pill:20px;
+
+  --shadow-card-rest:0 1px 3px rgba(80,0,120,.06),0 4px 16px rgba(80,0,120,.07);
+
+  --space-2:4px;--space-4:8px;--space-5:10px;--space-6:12px;
+  --space-7:16px;--space-8:18px;--space-9:20px;--space-10:24px;
+  --space-11:28px;--space-12:32px;
+
+  /* ── Values under review: CURRENT ────────────────────── */
+  --cur-impact-high:#ef4444;
+  --cur-impact-high-surface:#fee2e2;
+  --cur-impact-moderate:#d97706;
+  --cur-impact-moderate-surface:#fef3c7;
+  --cur-impact-low:#2563eb;
+  --cur-impact-low-surface:#dbeafe;
+  --cur-status-active:#16a34a;
+  --cur-status-active-surface:#dcfce7;
+  --cur-status-archived:#6b7280;
+  --cur-status-archived-surface:#f3f4f6;
+  --cur-trajectory-text:#4a90c4;
+  --cur-trajectory-surface:#eaf4fe;
+  --cur-faction-label:#b39ddb;
+  --cur-danger-border:#fca5a5;
+  --cur-ft-adv:#dc2626;
+  --cur-ft-susp:#b45309;
+
+  /* ── Values under review: PROPOSED (Tailwind -700) ───── */
+  --new-red-700:#b91c1c;
+  --new-amber-700:#b45309;
+  --new-green-700:#15803d;
+  --new-gray-600:#4b5563;
+  --new-blue-700:#1d4ed8;
+  --new-sky-700:#0369a1;
+
+  /* ── Proposal-page-only chrome (see exceptions above) ── */
+  --ok:#0f766e;--ok-bg:#ccfbf1;
+  --no:#9f1239;--no-bg:#ffe4e6;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);background:var(--surface-sunken);color:var(--text-primary);
+  font-size:13px;line-height:1.7;padding:var(--space-12) var(--space-10);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1040px;margin:0 auto}
+
+/* ── Page header ─────────────────────────────────────── */
+.hero{margin-bottom:var(--space-11)}
+.eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--brand-primary);margin-bottom:var(--space-4);
+}
+h1{font-size:36px;font-weight:900;letter-spacing:-.6px;line-height:1.1;margin-bottom:var(--space-5)}
+.standfirst{font-size:13px;font-weight:400;line-height:1.7;color:var(--text-body);max-width:68ch}
+.meta{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-secondary);margin-top:var(--space-6);
+}
+
+/* ── Sections ────────────────────────────────────────── */
+section{margin-top:var(--space-11)}
+.sec-hd{display:flex;align-items:baseline;gap:var(--space-5);margin-bottom:var(--space-4)}
+.sec-num{
+  width:22px;height:22px;flex-shrink:0;border-radius:var(--radius-lg);
+  background:var(--brand-primary-selected-surface);color:var(--brand-primary);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+h2{font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.sec-body{font-size:13px;line-height:1.7;color:var(--text-body);max-width:72ch;margin-bottom:var(--space-7)}
+h3{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-secondary);margin-bottom:var(--space-5);
+}
+
+/* ── Comparison card ─────────────────────────────────── */
+.panel{
+  background:var(--surface-raised);border-radius:var(--radius-panel);
+  padding:var(--space-9) var(--space-10);box-shadow:var(--shadow-card-rest);
+  border:1px solid rgba(220,200,245,.25);
+}
+.panel + .panel{margin-top:var(--space-6)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-10)}
+.col-hd{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding-bottom:var(--space-4);margin-bottom:var(--space-7);
+  border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:var(--space-4);
+}
+.col-hd .tag{
+  padding:2px 7px;border-radius:var(--radius-pill);font-size:9px;letter-spacing:.06em;
+}
+.col-hd.before .tag{background:var(--no-bg);color:var(--no)}
+.col-hd.after .tag{background:var(--ok-bg);color:var(--ok)}
+.stack{display:flex;flex-direction:column;gap:var(--space-6)}
+.unit{display:flex;align-items:center;gap:var(--space-5);flex-wrap:wrap}
+.unit-lbl{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-muted);min-width:76px;
+}
+
+/* ── Ratio chip ──────────────────────────────────────── */
+.r{
+  font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 7px;
+  border-radius:var(--radius-pill);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.r-ok{background:var(--ok-bg);color:var(--ok)}
+.r-no{background:var(--no-bg);color:var(--no)}
+
+/* ── The components under review ─────────────────────── */
+.imp,.sbadge,.traj,.ft{
+  display:inline-flex;align-items:center;gap:var(--space-2);
+  padding:3px 10px;border-radius:var(--radius-pill);
+  font-size:11px;font-weight:700;white-space:nowrap;
+}
+.ft{font-size:10px;padding:2px 8px;letter-spacing:.04em;text-transform:uppercase}
+
+/* before */
+.b-imp-h{background:var(--cur-impact-high);color:#fff}
+.b-imp-m{background:var(--cur-impact-moderate);color:#fff}
+.b-imp-l{background:var(--cur-impact-low);color:#fff}
+.b-s-act{background:var(--cur-status-active-surface);color:var(--cur-status-active)}
+.b-s-dft{background:var(--cur-impact-moderate-surface);color:var(--cur-impact-moderate)}
+.b-s-arc{background:var(--cur-status-archived-surface);color:var(--cur-status-archived)}
+.b-traj{background:var(--cur-trajectory-surface);color:var(--cur-trajectory-text)}
+.b-ft-adv{background:var(--cur-impact-high-surface);color:var(--cur-ft-adv)}
+.b-ft-aln{background:var(--cur-status-active-surface);color:var(--cur-status-active)}
+.b-ft-neut{background:var(--cur-status-archived-surface);color:var(--cur-status-archived)}
+
+/* after — option A: fills unchanged, text flipped to ink */
+.a-imp-h{background:var(--cur-impact-high);color:var(--text-primary)}
+.a-imp-m{background:var(--cur-impact-moderate);color:var(--text-primary)}
+.a-imp-l{background:var(--cur-impact-low);color:#fff}
+/* after — option B: tinted surface + -700 text */
+.c-imp-h{background:var(--cur-impact-high-surface);color:var(--new-red-700)}
+.c-imp-m{background:var(--cur-impact-moderate-surface);color:var(--new-amber-700)}
+.c-imp-l{background:var(--cur-impact-low-surface);color:var(--new-blue-700)}
+/* after — status + faction at -700 */
+.a-s-act{background:var(--cur-status-active-surface);color:var(--new-green-700)}
+.a-s-dft{background:var(--cur-impact-moderate-surface);color:var(--new-amber-700)}
+.a-s-arc{background:var(--cur-status-archived-surface);color:var(--new-gray-600)}
+.a-traj{background:var(--cur-trajectory-surface);color:var(--new-sky-700)}
+.a-ft-adv{background:var(--cur-impact-high-surface);color:var(--new-red-700)}
+.a-ft-aln{background:var(--cur-status-active-surface);color:var(--new-green-700)}
+.a-ft-neut{background:var(--cur-status-archived-surface);color:var(--new-gray-600)}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;border:none;border-radius:var(--radius-md);
+  padding:9px 18px;font-family:var(--font);font-size:13px;font-weight:700;text-decoration:none;
+}
+.b-btn-danger{background:var(--cur-impact-high-surface);color:var(--cur-impact-high);border:1.5px solid var(--cur-danger-border)}
+.a-btn-danger{background:var(--cur-impact-high-surface);color:var(--new-red-700);border:1.5px solid var(--cur-danger-border)}
+
+/* text samples */
+.samp{display:flex;flex-direction:column;gap:2px}
+.samp .t-card{font-size:13.5px;font-weight:700;color:var(--text-strong);line-height:1.35}
+.samp .t-body{font-size:13px;color:var(--text-body);line-height:1.7}
+.t-meta-before{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--cur-faction-label)}
+.t-meta-after{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
+.t-micro-before{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.t-micro-after{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.t-fac-before{font-size:11px;font-weight:600;color:var(--cur-faction-label)}
+.t-fac-after{font-size:11px;font-weight:600;color:var(--text-secondary)}
+
+/* ── Callout ─────────────────────────────────────────── */
+.callout{
+  background:var(--brand-primary-hover-surface);border-left:3px solid var(--brand-primary);
+  border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--space-6) var(--space-7);
+  font-size:13px;line-height:1.7;color:var(--text-label);margin-top:var(--space-7);
+}
+.callout strong{color:var(--brand-primary)}
+
+/* ── Summary table ───────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{
+  text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-muted);padding:0 var(--space-5) var(--space-4) 0;border-bottom:1px solid var(--border-default);
+}
+tbody td{padding:var(--space-5) var(--space-5) var(--space-5) 0;border-bottom:1px solid var(--border-subtle);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+code{
+  font-family:ui-monospace,monospace;font-size:11px;
+  background:var(--brand-primary-hover-surface);color:var(--brand-primary);
+  padding:1px 5px;border-radius:var(--radius-sm,4px);
+}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+
+.foot{
+  margin-top:var(--space-12);padding-top:var(--space-7);border-top:1px solid var(--border-default);
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);
+}
+
+@media (max-width:860px){
+  body{padding:var(--space-10) var(--space-7)}
+  .cols{grid-template-columns:1fr;gap:var(--space-9)}
+  h1{font-size:28px}
+  .unit-lbl{min-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Proposal · not applied</div>
+    <h1>Contrast fixes</h1>
+    <p class="standfirst">
+      Eleven of seventeen shipped colour pairs fail WCAG 2.1 AA at the size they are actually used.
+      This page shows every proposed change side by side at real size and weight, so the fix can be judged
+      visually rather than from a table of numbers. No token file has been edited.
+    </p>
+    <div class="meta">Yonder + Portfolio · measured 2026-11-10 · ratios from scripts/check-contrast.mjs</div>
+  </div>
+
+  <!-- 1 ─ IMPACT, OPTION A -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">1</div><h2>Impact badges — flip the text</h2></div>
+    <p class="sec-body">
+      Recommended. The fills stay exactly as they are; the text changes from white to
+      <code>text.primary</code> on red and amber. Blue keeps white text, which already passes. No brand
+      colour changes at all. The new rule is <em>white or ink, whichever passes on that fill</em> — not
+      "always white".
+    </p>
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <div class="col-hd before">Current <span class="tag">2 of 3 fail</span></div>
+          <div class="stack">
+            <div class="unit"><span class="unit-lbl">High</span><span class="imp b-imp-h">High Impact</span><span class="r r-no">3.76</span></div>
+            <div class="unit"><span class="unit-lbl">Moderate</span><span class="imp b-imp-m">Moderate Impact</span><span class="r r-no">3.19</span></div>
+            <div class="unit"><span class="unit-lbl">Low</span><span class="imp b-imp-l">Low Impact</span><span class="r r-ok">5.17</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-hd after">Proposed — Option A <span class="tag">all pass</span></div>
+          <div class="stack">
+            <div class="unit"><span class="unit-lbl">High</span><span class="imp a-imp-h">High Impact</span><span class="r r-ok">4.71</span></div>
+            <div class="unit"><span class="unit-lbl">Moderate</span><span class="imp a-imp-m">Moderate Impact</span><span class="r r-ok">5.57</span></div>
+            <div class="unit"><span class="unit-lbl">Low</span><span class="imp a-imp-l">Low Impact</span><span class="r r-ok">5.17</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Why not darken the fills instead?</strong> At amber's hue, any fill dark enough to carry
+        white 11px text reads brown — <code>#b36205</code> is the lightest value that passes. That is
+        luminance, not taste. Flipping the text keeps Moderate recognisably amber.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 ─ IMPACT, OPTION B -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">2</div><h2>Impact badges — the consistent alternative</h2></div>
+    <p class="sec-body">
+      Option B. Impact adopts the same tinted-surface pattern as the status badges, so every badge in the
+      system looks alike and all three share one text treatment. The cost is loudness: the saturated fill is
+      what lets an analyst spot High impact without reading the label.
+    </p>
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <div class="col-hd after">Option A — fills kept <span class="tag">recommended</span></div>
+          <div class="stack">
+            <div class="unit"><span class="imp a-imp-h">High Impact</span><span class="r r-ok">4.71</span></div>
+            <div class="unit"><span class="imp a-imp-m">Moderate Impact</span><span class="r r-ok">5.57</span></div>
+            <div class="unit"><span class="imp a-imp-l">Low Impact</span><span class="r r-ok">5.17</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-hd after">Option B — tinted surfaces <span class="tag">all pass</span></div>
+          <div class="stack">
+            <div class="unit"><span class="imp c-imp-h">High Impact</span><span class="r r-ok">5.30</span></div>
+            <div class="unit"><span class="imp c-imp-m">Moderate Impact</span><span class="r r-ok">4.51</span></div>
+            <div class="unit"><span class="imp c-imp-l">Low Impact</span><span class="r r-ok">5.49</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ─ STATUS + TRAJECTORY + DANGER -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">3</div><h2>Status, trajectory, danger — snap to Tailwind 700</h2></div>
+    <p class="sec-body">
+      Surfaces unchanged. Text darkens one step on the ramp the system already claims to follow.
+      <code>.ft-susp</code> is the tell: it is the only tag that already passes, and the only one already on
+      a <code>-700</code> shade. <code>.traj</code> also drops its undeclared one-off
+      <code>#4a90c4</code> for sky-700.
+    </p>
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <div class="col-hd before">Current <span class="tag">all fail</span></div>
+          <div class="stack">
+            <div class="unit"><span class="unit-lbl">Active</span><span class="sbadge b-s-act">Active</span><span class="r r-no">3.00</span></div>
+            <div class="unit"><span class="unit-lbl">Draft</span><span class="sbadge b-s-dft">Draft</span><span class="r r-no">2.86</span></div>
+            <div class="unit"><span class="unit-lbl">Archived</span><span class="sbadge b-s-arc">Archived</span><span class="r r-no">4.39</span></div>
+            <div class="unit"><span class="unit-lbl">Trajectory</span><span class="traj b-traj">Rising · 12%</span><span class="r r-no">3.10</span></div>
+            <div class="unit"><span class="unit-lbl">Danger btn</span><span class="btn b-btn-danger">Delete narrative</span><span class="r r-no">3.08</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-hd after">Proposed <span class="tag">all pass</span></div>
+          <div class="stack">
+            <div class="unit"><span class="unit-lbl">Active</span><span class="sbadge a-s-act">Active</span><span class="r r-ok">4.57</span></div>
+            <div class="unit"><span class="unit-lbl">Draft</span><span class="sbadge a-s-dft">Draft</span><span class="r r-ok">4.51</span></div>
+            <div class="unit"><span class="unit-lbl">Archived</span><span class="sbadge a-s-arc">Archived</span><span class="r r-ok">6.87</span></div>
+            <div class="unit"><span class="unit-lbl">Trajectory</span><span class="traj a-traj">Rising · 12%</span><span class="r r-ok">5.33</span></div>
+            <div class="unit"><span class="unit-lbl">Danger btn</span><span class="btn a-btn-danger">Delete narrative</span><span class="r r-ok">5.30</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ─ FACTION TAGS -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">4</div><h2>Faction tags</h2></div>
+    <p class="sec-body">Same move. Suspicious is already correct and is shown unchanged for reference.</p>
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <div class="col-hd before">Current <span class="tag">3 of 4 fail</span></div>
+          <div class="stack">
+            <div class="unit"><span class="ft b-ft-adv">Adversarial</span><span class="r r-no">3.95</span></div>
+            <div class="unit"><span class="ft b-ft-aln">Aligned</span><span class="r r-no">3.00</span></div>
+            <div class="unit"><span class="ft b-ft-neut">Neutral</span><span class="r r-no">4.39</span></div>
+            <div class="unit"><span class="ft" style="background:var(--cur-impact-moderate-surface);color:var(--cur-ft-susp)">Suspicious</span><span class="r r-ok">4.51</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-hd after">Proposed <span class="tag">all pass</span></div>
+          <div class="stack">
+            <div class="unit"><span class="ft a-ft-adv">Adversarial</span><span class="r r-ok">5.30</span></div>
+            <div class="unit"><span class="ft a-ft-aln">Aligned</span><span class="r r-ok">4.57</span></div>
+            <div class="unit"><span class="ft a-ft-neut">Neutral</span><span class="r r-ok">6.87</span></div>
+            <div class="unit"><span class="ft" style="background:var(--cur-impact-moderate-surface);color:var(--cur-ft-susp)">Suspicious</span><span class="r r-ok">4.51</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ─ TEXT ROLES -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">5</div><h2>The two text roles that can't be saved</h2></div>
+    <p class="sec-body">
+      <code>text.muted</code> at 2.54 and <code>faction.label</code> at 2.40 cannot reach AA and stay
+      themselves. There is no third compliant gray text tier on white — gray-400 fails, gray-500 is 4.83,
+      and anything compliant in between is visually identical to gray-500. Both roles are retired as
+      <em>text</em> colours and replaced by <code>text.secondary</code>. The hierarchy survives on type
+      role, not colour: 10–11px uppercase with letter-spacing against 13px regular body.
+    </p>
+    <div class="panel">
+      <div class="cols">
+        <div>
+          <div class="col-hd before">Current</div>
+          <div class="stack">
+            <div class="samp">
+              <span class="t-card">McDonalds, TigrayGenocide</span>
+              <span class="t-body">We ask @McDonalds to take a stance against the #TigrayGenocide.</span>
+              <span class="t-fac-before">Climate Advocacy · Brand Safety</span>
+              <span class="t-micro-before">Inauthenticity · 72%</span>
+            </div>
+            <div class="unit"><span class="unit-lbl">faction</span><span class="r r-no">2.40</span><span class="unit-lbl" style="min-width:0">muted</span><span class="r r-no">2.54</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-hd after">Proposed</div>
+          <div class="stack">
+            <div class="samp">
+              <span class="t-card">McDonalds, TigrayGenocide</span>
+              <span class="t-body">We ask @McDonalds to take a stance against the #TigrayGenocide.</span>
+              <span class="t-fac-after">Climate Advocacy · Brand Safety</span>
+              <span class="t-micro-after">Inauthenticity · 72%</span>
+            </div>
+            <div class="unit"><span class="unit-lbl">both</span><span class="r r-ok">4.83</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>#9ca3af is not retired entirely.</strong> WCAG 1.4.3 exempts inactive components, so
+        disabled control text keeps it. It cannot be a meaningful border or icon colour though — at 2.54 it
+        fails even the 3:1 UI threshold.
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ─ SUMMARY -->
+  <section>
+    <div class="sec-hd"><div class="sec-num">6</div><h2>Every change, in one table</h2></div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th>Where</th><th>Now</th><th class="num">Ratio</th><th>Proposed</th><th class="num">Ratio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.imp-h</code> text</td><td>white on <code>#ef4444</code></td><td class="num">3.76</td><td><code>#111827</code> on <code>#ef4444</code></td><td class="num">4.71</td></tr>
+          <tr><td><code>.imp-m</code> text</td><td>white on <code>#d97706</code></td><td class="num">3.19</td><td><code>#111827</code> on <code>#d97706</code></td><td class="num">5.57</td></tr>
+          <tr><td><code>.s-act</code></td><td><code>#16a34a</code></td><td class="num">3.00</td><td>green-700 <code>#15803d</code></td><td class="num">4.57</td></tr>
+          <tr><td><code>.s-dft</code></td><td><code>#d97706</code></td><td class="num">2.86</td><td>amber-700 <code>#b45309</code></td><td class="num">4.51</td></tr>
+          <tr><td><code>.s-arc</code></td><td><code>#6b7280</code></td><td class="num">4.39</td><td>gray-600 <code>#4b5563</code></td><td class="num">6.87</td></tr>
+          <tr><td><code>.btn-danger</code></td><td><code>#ef4444</code></td><td class="num">3.08</td><td>red-700 <code>#b91c1c</code></td><td class="num">5.30</td></tr>
+          <tr><td><code>.traj</code></td><td><code>#4a90c4</code></td><td class="num">3.10</td><td>sky-700 <code>#0369a1</code></td><td class="num">5.33</td></tr>
+          <tr><td><code>.ft-adv</code></td><td><code>#dc2626</code></td><td class="num">3.95</td><td>red-700 <code>#b91c1c</code></td><td class="num">5.30</td></tr>
+          <tr><td><code>.ft-aln</code></td><td><code>#16a34a</code></td><td class="num">3.00</td><td>green-700 <code>#15803d</code></td><td class="num">4.57</td></tr>
+          <tr><td><code>.ft-neut</code></td><td><code>#6b7280</code></td><td class="num">4.39</td><td>gray-600 <code>#4b5563</code></td><td class="num">6.87</td></tr>
+          <tr><td><code>text.muted</code> as text</td><td><code>#9ca3af</code></td><td class="num">2.54</td><td>retire → <code>text.secondary</code></td><td class="num">4.83</td></tr>
+          <tr><td><code>faction.label</code> as text</td><td><code>#b39ddb</code></td><td class="num">2.40</td><td>retire → <code>text.secondary</code></td><td class="num">4.83</td></tr>
+          <tr><td>portfolio <code>action.primary</code></td><td><code>#6366F1</code></td><td class="num">4.47</td><td>indigo-600 <code>#4F46E5</code></td><td class="num">6.29</td></tr>
+          <tr><td>portfolio <code>text.muted</code></td><td><code>#888888</code></td><td class="num">3.54</td><td><code>#767676</code></td><td class="num">4.54</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>Six value changes, two retirements, three new badge-text tokens.</strong> Every Yonder
+        <em>fill</em> and <em>surface</em> colour is untouched — only text colours move. The full argument,
+        the rejected alternatives and the edit list are in
+        <code>design/proposals/2026-11-contrast-fixes.md</code>.
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Nothing applied · design/tokens.json unchanged · awaiting sign-off</div>
+
+</div>
+</body>
+</html>

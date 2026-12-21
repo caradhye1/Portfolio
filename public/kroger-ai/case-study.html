@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kroger AI Insights Case Study</title>
 <meta name="description" content="How I designed Insights Assistant, the first AI feature in 84.51° Stratum, and the thinking behind each design decision.">
 <!-- Portfolio design system: Geist and the tokens in src/index.css. Product demos are separate files (Meridian), embedded below. -->
 <link rel="stylesheet" href="/case-study-kit/portfolio.css">
 <link rel="stylesheet" href="/case-study-kit/cs-kit.css">
+<!-- Shared case-study chrome: header bar, back arrow, section navigator, end-of-page links -->
+<link rel="preload" href="/case-study-kit/cs-chrome.css" as="style">
+<script src="/case-study-kit/cs-chrome.js"></script>
+<!-- Opening from its homepage card, the browser moves the card image into the hero image (#cs-cover). The first frame
+     waits until the hero image is in the page, so the move has somewhere to land. -->
+<link rel="expect" href="#cs-cover" blocking="render">
 <style>
 /* Kroger-only tokens and components. The shared layout comes from /case-study-kit/cs-kit.css. */
 :root {
@@ -96,28 +103,15 @@
 </style>
 </head>
 <body>
-<div class="cs-narrow" role="note">
-  <h1 class="cs-h3 cs-h3--lg">Kroger AI Insights</h1>
-  <p class="cs-body">This page is designed for a wider screen, at least 768 pixels wide. Please open it on a tablet or computer.</p>
-  <a class="cs-back" href="/#projects">
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Back to Case Studies
-  </a>
-</div>
-
-<nav class="cs-scrollnav" aria-label="Sections of this case study">
-  <div class="cs-scrollnav__panel"><ol id="scrollnav"></ol><div class="cs-scrollnav__rail" aria-hidden="true"><div class="cs-scrollnav__fill" id="scrollfill"></div></div></div>
-</nav>
+<cs-site-header></cs-site-header>
+<cs-section-nav></cs-section-nav>
 
 <main class="cs-wrap">
-  <a class="cs-back" href="/#projects">
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Back to Case Studies
-  </a>
+  <cs-back slug="kroger-ai"></cs-back>
 
   <header id="s-top" data-nav="Overview">
     <div class="cs-plate kr-cover">
-      <img class="kr-cover__img" src="/uploads/kroger-ai-insights-card.png" width="1600" height="1000" fetchpriority="high" decoding="sync" alt="Kroger AI Insights. Three Insights Assistant panels: a greeting with starter questions, a table inside a reply, and guided choices.">
+      <img id="cs-cover" class="kr-cover__img" src="/uploads/kroger-ai-insights-card.png" width="1600" height="1000" fetchpriority="high" decoding="sync" alt="Kroger AI Insights. Three Insights Assistant panels: a greeting with starter questions, a table inside a reply, and guided choices.">
     </div>
     <div class="kr-grid kr-intro">
       <h1 class="cs-h1">Kroger AI Insights</h1>
@@ -372,12 +366,7 @@
     </div>
   </section>
 
-  <nav class="cs-bottom" aria-label="Case study navigation">
-    <a class="cs-back" href="/#projects">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 4L7 10L13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Back to Case Studies
-    </a>
-  </nav>
+  <cs-end-nav slug="kroger-ai"></cs-end-nav>
 </main>
 
 <script src="/case-study-kit/cs-kit.js"></script>
@@ -499,7 +488,6 @@ function tickPins() {
   pinRaf = active ? requestAnimationFrame(tickPins) : 0;
 }
 
-csScrollNav();
 </script>
 </body>
 </html>

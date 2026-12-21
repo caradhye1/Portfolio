@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chin-May Portfolio</title>
@@ -15,7 +16,10 @@
     </script>
     <!-- In the head, so it can hold the first paint until the app has rendered (src/main.jsx renders synchronously) -->
     <script type="module" src="/src/main.jsx" blocking="render"></script>
-  </head>
+    <!-- The case-study chrome (back arrow, section navigator, end-of-page links), shared with the hosted case studies -->
+    <link rel="preload" href="/case-study-kit/cs-chrome.css" as="style" />
+    <script src="/case-study-kit/cs-chrome.js" defer></script>
+</head>
   <body>
     <div id="root"></div>
   </body>

@@ -4,14 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-case-study-kit.mjs",
     "dev": "vite --port 5174",
     "dev:server": "node server/index.js",
     "dev:full": "concurrently \"npm run dev\" \"npm run dev:server\"",
-    "prebuild": "node -e \"const fs=require('fs');['caseStudies','hero','projects','publications','recommendations'].forEach(f=>fs.copyFileSync('server/data/'+f+'.json','public/'+f+'.json'));fs.copyFileSync('src/index.css','public/case-study-kit/portfolio.css')\"",
+    "prebuild": "node -e \"const fs=require('fs');['caseStudies','hero','projects','publications','recommendations'].forEach(f=>fs.copyFileSync('server/data/'+f+'.json','public/'+f+'.json'))\" && node scripts/build-case-study-kit.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "setup": "node server/scripts/setup.js"
+    "setup": "node server/scripts/setup.js",
+    "kit": "node scripts/build-case-study-kit.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

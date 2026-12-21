@@ -1,8 +1,18 @@
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yonder AI Case Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The shared case-study chrome (header bar, back arrow, section navigator, end-of-page links) is the portfolio's,
+     the same on every case study. It renders in shadow roots in the Portfolio system (Geist), apart from this page's
+     Yonder AI system. See /case-study-kit/cs-chrome.js. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/case-study-kit/cs-chrome.css" as="style">
+<script src="/case-study-kit/cs-chrome.js"></script>
+<!-- Opening from its homepage card, the browser moves the card image into the hero image (#cs-cover). The first frame
+     waits until the hero image is in the page, so the move has somewhere to land. -->
+<link rel="expect" href="#cs-cover" blocking="render">
 <style data-ds>
 /* ==========================================================================
    Yonder AI Design System
@@ -764,15 +774,6 @@ html { scroll-behavior: smooth; }
 .backlink { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-sm); padding: var(--space-0) var(--space-3) var(--space-0) var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: var(--line-height-small); font-weight: var(--font-weight-medium); text-decoration: none; white-space: nowrap; align-self: flex-start; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
 .backlink:hover { background: var(--color-surface-muted); color: var(--color-text-primary); }
 .backlink:active { background: var(--neutral-200); color: var(--color-text-primary); }
-.cs-bar__inner .backlink { align-self: center; margin-left: calc(var(--space-2) * -1); }
-.cs-bar { position: sticky; top: 0; z-index: var(--layer-sticky); background: var(--color-surface-raised); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
-.cs-bar__inner { display: flex; align-items: center; gap: var(--space-5); min-height: var(--size-topbar); }
-.cs-bar__nav { display: flex; gap: var(--space-1); margin-left: auto; }
-.cs-bar__link { display: inline-flex; align-items: center; min-height: var(--size-control-sm); padding: var(--space-0) var(--space-3); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: var(--line-height-small); font-weight: var(--font-weight-medium); text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
-.cs-bar__link:hover { background: var(--color-surface-muted); color: var(--color-text-primary); }
-.cs-bar__link:active { background: var(--neutral-200); }
-.cs-bar__link[aria-current="true"] { background: var(--color-selected); color: var(--color-on-selected); }
-.cs-progress { position: absolute; left: 0; right: 0; bottom: calc(var(--border-width-thin) * -1); height: var(--border-width-accent); background: var(--color-action); transform-origin: left center; transform: scaleX(var(--progress, 0)); }
 
 /* Hero */
 .cs-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-10); align-items: center; padding-top: var(--space-11); padding-bottom: var(--space-10); }
@@ -783,7 +784,7 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 /* Larger-screen notice: the system's toast, placed at the top below the chapter bar. Below 1100px only, to match the
    portfolio's other case studies. Closing it isn't stored, so every reload shows it again. */
-.screen-note { position: fixed; top: calc(var(--size-topbar) + var(--space-4)); left: var(--space-5); right: var(--space-5); z-index: var(--layer-toast); display: flex; justify-content: center; }
+.screen-note { position: fixed; top: calc(var(--cs-site-header, var(--size-topbar)) + var(--space-4)); left: var(--space-5); right: var(--space-5); z-index: var(--layer-toast); display: flex; justify-content: center; }
 .screen-note[hidden] { display: none; }
 .screen-note .toast { width: 100%; max-width: var(--size-panel); }
 .screen-note .toast p { flex: 1; }
@@ -798,10 +799,10 @@ html { scroll-behavior: smooth; }
 .cs-meta dd { font-size: var(--font-size-h3); line-height: var(--line-height-h3); color: var(--color-text-primary); }
 
 /* Chapters */
-.chapter { padding: var(--space-11) var(--space-0); border-top: var(--border-width-thin) solid var(--color-border-subtle); scroll-margin-top: var(--size-topbar); }
+.chapter { padding: var(--space-11) var(--space-0); border-top: var(--border-width-thin) solid var(--color-border-subtle); scroll-margin-top: var(--cs-site-header, var(--size-topbar)); }
 .chapter__head { display: flex; flex-direction: column; gap: var(--space-4); max-width: var(--size-prose); margin-bottom: var(--space-9); }
 .chapter__split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-10); align-items: start; }
-.chapter__aside { position: sticky; top: calc(var(--size-topbar) + var(--space-7)); }
+.chapter__aside { position: sticky; top: calc(var(--cs-site-header, var(--size-topbar)) + var(--space-7)); }
 .chapter__stack { display: flex; flex-direction: column; gap: var(--space-8); }
 .prose { display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--size-prose); }
 .pull { padding-left: var(--space-6); border-left: var(--border-width-accent) solid var(--color-action); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -835,7 +836,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 .compress .table td:last-child { text-align: right; color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
 .compress.has-pick .table tbody td { color: var(--color-text-tertiary); }
 .compress .table tbody tr.is-match td { background: var(--color-action-surface-hover); color: var(--color-text-primary); }
-.compress__side { display: flex; flex-direction: column; gap: var(--space-5); position: sticky; top: calc(var(--size-topbar) + var(--space-5)); }
+.compress__side { display: flex; flex-direction: column; gap: var(--space-5); position: sticky; top: calc(var(--cs-site-header, var(--size-topbar)) + var(--space-5)); }
 
 /* Demo 2: digest */
 .d-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-7); border-radius: var(--radius-lg); background: var(--color-surface-raised); box-shadow: var(--shadow-sm); }
@@ -913,11 +914,12 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 .launch:hover .launch__cta, .launch:focus-visible .launch__cta { opacity: 1; }
 .launch__try { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-7); }
 .launch__try li { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-4); border-top: var(--border-width-thin) solid var(--color-border-default); }
+/* Shared chrome, placed: the back arrow above the hero, the end-of-page links in the footer */
+.cs-backrow { padding-top: var(--space-5); }
+.cs-backrow + .cs-hero { padding-top: var(--space-7); }
 .cs-footer { padding: var(--space-10) var(--space-0) var(--space-11); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
 
 @media (max-width: 960px) {
-  .cs-bar__nav { display: none; }
-  .cs-bar__inner > .btn { margin-left: auto; }
   .cs-hero, .chapter__split, .compress, .curate, .system, .analysis, .analysis__cards { grid-template-columns: minmax(0, 1fr); }
   .process, .launch__try { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .compress__side, .chapter__aside { position: static; }
@@ -926,8 +928,6 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 }
 @media (max-width: 640px) {
   .cs-wrap { padding-left: var(--space-5); padding-right: var(--space-5); }
-  .cs-bar__inner > .badge, .cs-bar .backlink__label { display: none; }
-  .cs-bar .backlink { justify-content: center; min-width: var(--size-control-sm); padding: var(--space-0); }
   .cs-hero { padding-top: var(--space-9); padding-bottom: var(--space-8); gap: var(--space-8); }
   .chapter { padding: var(--space-10) var(--space-0); }
   .process, .launch__try { grid-template-columns: minmax(0, 1fr); }
@@ -960,25 +960,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
 
-<header class="cs-bar">
-  <div class="cs-wrap cs-bar__inner">
-    <a class="backlink" href="/#projects" aria-label="Back to case studies"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg><span class="backlink__label">Case studies</span></a>
-    <a class="wordmark" href="#top" aria-label="Yonder AI case study, back to top"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-logo"/></svg>yonder</a>
-    <span class="badge badge--outline">Case study</span>
-    <nav class="cs-bar__nav" aria-label="Chapters">
-      <a class="cs-bar__link" href="#problem">Problem</a>
-      <a class="cs-bar__link" href="#questions">Four questions</a>
-      <a class="cs-bar__link" href="#digest">Digest</a>
-      <a class="cs-bar__link" href="#analysis">Analysis</a>
-      <a class="cs-bar__link" href="#factions">Factions</a>
-      <a class="cs-bar__link" href="#curation">Curation</a>
-      <a class="cs-bar__link" href="#system">System</a>
-      <a class="cs-bar__link" href="#prototype">Prototype</a>
-    </nav>
-    <a class="btn btn--primary btn--sm" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Open prototype<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
-  </div>
-  <span class="cs-progress" aria-hidden="true"></span>
-</header>
+<cs-site-header></cs-site-header>
+<cs-section-nav></cs-section-nav>
 
 <div class="screen-note" id="screen-note" role="status">
   <div class="toast">
@@ -993,7 +976,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <main id="top">
 
 <!-- HERO -->
-<header class="cs-wrap cs-hero">
+<div class="cs-wrap cs-backrow"><cs-back slug="yonder-ai"></cs-back></div>
+<header class="cs-wrap cs-hero" id="overview" data-nav="Overview">
   <div class="stack stack--loose">
     <p class="text-overline">Yonder AI · Social Media Intelligence for Brands</p>
     <h1 class="text-hero">Building a $30M AI startup from scratch</h1>
@@ -1003,7 +987,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
       <a class="btn btn--secondary btn--lg" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">See the design system<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
   </div>
-  <img class="cs-hero__cover" src="/uploads/yonder-ai-narrative-card.png" width="1600" height="1000" fetchpriority="high" alt="Narrative Analysis in the Yonder AI prototype: a week of engagement for the McDonalds, TigrayGenocide narrative, stacked by faction (QAnon, Fringe Trolls, Antifa), with the four questions as tabs above the chart.">
+  <img id="cs-cover" class="cs-hero__cover" src="/uploads/yonder-ai-narrative-card.png" width="1600" height="1000" fetchpriority="high" decoding="sync" alt="Narrative Analysis in the Yonder AI prototype: a week of engagement for the McDonalds, TigrayGenocide narrative, stacked by faction (QAnon, Fringe Trolls, Antifa), with the four questions as tabs above the chart.">
 </header>
 
 <dl class="cs-wrap cs-meta">
@@ -1014,7 +998,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </dl>
 
 <!-- 01 PROBLEM -->
-<section class="chapter" id="problem" aria-labelledby="problem-h">
+<section class="chapter" id="problem" aria-labelledby="problem-h" data-nav="Problem">
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
@@ -1043,7 +1027,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 02 FOUR QUESTIONS -->
-<section class="chapter" id="questions" aria-labelledby="questions-h">
+<section class="chapter" id="questions" aria-labelledby="questions-h" data-nav="Four questions">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">02 · The idea</p>
@@ -1065,7 +1049,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 03 DIGEST -->
-<section class="chapter" id="digest" aria-labelledby="digest-h">
+<section class="chapter" id="digest" aria-labelledby="digest-h" data-nav="Digest">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">03 · Daily Digest</p>
@@ -1092,7 +1076,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 04 ANALYSIS -->
-<section class="chapter" id="analysis" aria-labelledby="analysis-h">
+<section class="chapter" id="analysis" aria-labelledby="analysis-h" data-nav="Analysis">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">04 · Narrative Analysis</p>
@@ -1116,7 +1100,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 05 FACTIONS -->
-<section class="chapter" id="factions" aria-labelledby="factions-h">
+<section class="chapter" id="factions" aria-labelledby="factions-h" data-nav="Factions">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">05 · Factions</p>
@@ -1182,7 +1166,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 06 CURATION -->
-<section class="chapter" id="curation" aria-labelledby="curation-h">
+<section class="chapter" id="curation" aria-labelledby="curation-h" data-nav="Curation">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">06 · Curation and Convos</p>
@@ -1206,7 +1190,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 07 SYSTEM -->
-<section class="chapter" id="system" aria-labelledby="system-h">
+<section class="chapter" id="system" aria-labelledby="system-h" data-nav="System">
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
@@ -1230,7 +1214,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 08 PROTOTYPE -->
-<section class="chapter" id="prototype" aria-labelledby="prototype-h">
+<section class="chapter" id="prototype" aria-labelledby="prototype-h" data-nav="Prototype">
   <div class="cs-wrap">
     <div class="chapter__head">
       <p class="text-overline">08 · The prototype</p>
@@ -1252,7 +1236,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 </section>
 
 <!-- 09 OUTCOME -->
-<section class="chapter" id="outcome" aria-labelledby="outcome-h">
+<section class="chapter" id="outcome" aria-labelledby="outcome-h" data-nav="Outcome">
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
@@ -1273,8 +1257,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <footer class="cs-footer">
   <div class="cs-wrap stack">
     <p class="text-small"><strong>About this page.</strong> Every product visual on this page is built from live components of the Yonder AI design system. Data in the demos is illustrative sample data.</p>
-    <div class="cluster"><a class="link" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Interactive prototype<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">Design system<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="#top">Back to top</a></div>
-    <a class="backlink" href="/#projects"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back to Case Studies</a>
+    <div class="cluster"><a class="link" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Interactive prototype<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">Design system<span class="visually-hidden"> (opens in a new tab)</span></a></div>
+    <cs-end-nav slug="yonder-ai"></cs-end-nav>
   </div>
 </footer>
 </main>
@@ -1640,17 +1624,10 @@ function renderD6(focusKey) {
 }
 $('#d6').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'gray') d6.gray = !d6.gray; else d6.pick = b.dataset.arg; renderD6(b.dataset.key); });
 
-/* ---------- page chrome: progress, current chapter, live figures ---------- */
-const bar = $('.cs-progress');
-const links = $$('.cs-bar__link'), chapters = $$('.chapter');
-/* The current chapter is the last one whose top has passed 40% of the viewport. None before the first, none in a chapter without a link. */
-const markCurrent = () => { const line = innerHeight * 0.4, cur = chapters.filter((ch) => ch.getBoundingClientRect().top <= line).pop(); links.forEach((l) => l.setAttribute('aria-current', String(!!cur && l.hash === '#' + cur.id))); };
-const onScroll = () => { markCurrent(); const max = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty('--progress', max > 0 ? Math.min(1, scrollY / max) : 0); };
-addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
-addEventListener('resize', () => requestAnimationFrame(onScroll), { passive: true });
+/* ---------- live figures ---------- */
 try { const sheet = [...document.styleSheets].find((s) => s.ownerNode && s.ownerNode.hasAttribute('data-ds')); $('#fig-tokens').textContent = [...sheet.cssRules[0].style].filter((p) => p.startsWith('--')).length; } catch (err) { $('#fig-tokens').textContent = '—'; }
 
-renderD1(); renderD2(); renderD3(); renderD5(); renderD6(); onScroll();
+renderD1(); renderD2(); renderD3(); renderD5(); renderD6();
 </script>
 
 

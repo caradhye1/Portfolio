@@ -1,5 +1,16 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { adminApi } from './adminApi.js';
+// The site's content, bundled. Production serves these same files read-only (api/content), so the app starts with
+// them in its cache: every page has its content in the first frame. A case study opened from its homepage card needs
+// its hero image there, and the homepage needs its cards there when the visitor comes back, for the card-to-hero
+// view transitions.
+import caseStudies from '../../server/data/caseStudies.json';
+import hero from '../../server/data/hero.json';
+import projects from '../../server/data/projects.json';
+import publications from '../../server/data/publications.json';
+import recommendations from '../../server/data/recommendations.json';
+
+const BUNDLED_CONTENT = { caseStudies, hero, projects, publications, recommendations };
 
 const AdminContext = createContext(null);
 
@@ -16,7 +27,7 @@ export function AdminProvider({ children }) {
   const [pendingChanges, setPendingChanges] = useState({});
 
   // Loaded content cache: { [contentType]: data }
-  const [contentCache, setContentCache] = useState({});
+  const [contentCache, setContentCache] = useState(BUNDLED_CONTENT);
 
   useEffect(() => {
     adminApi.checkSession()

@@ -19,7 +19,7 @@ const FALLBACK_PROJECTS = [
   {
     title: 'Upwork Browse Experience',
     subtitle: 'Improving Discovery for Clients',
-    image: '/uploads/Universal Browse UX Review 3.png',
+    image: '/upwork-browse/img/hero-browse.webp',
     wip: false,
     slug: 'upwork-browse',
   },

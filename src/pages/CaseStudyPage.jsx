@@ -9,7 +9,10 @@ import { useAdmin } from '../admin/AdminContext.jsx';
 import CaseStudyStory from '../components/CaseStudyStory.jsx';
 import ImageZoom from '../components/ImageZoom.jsx';
 import ScreenNotice from '../components/ScreenNotice.jsx';
-import { coverTransitionName, prefersReducedMotion } from '../caseStudyNav';
+import { coverTransitionName, prefersReducedMotion, openCaseStudy } from '../caseStudyNav';
+
+// A block with a heading is a stop in the section navigator (<cs-section-nav>, public/case-study-kit/cs-chrome.js)
+const sectionProps = (key, heading) => (heading ? { id: `cs-${key}`, 'data-nav': heading } : {});
 
 // Render one paragraph or an array of paragraphs. Accepts string | string[].
 function renderParagraphs(text, className = 'cs-row-body') {
@@ -153,6 +156,21 @@ export default function CaseStudyPage() {
     window.scrollTo(0, 0);
   }, [slug]);
 
+  // The shared case-study chrome (back arrow, end-of-page links) announces where it is going; the router takes it
+  // from there, so going back runs the card transition in reverse and the next in-app case study opens in place
+  useEffect(() => {
+    const onNavigate = (e) => {
+      e.preventDefault();
+      if (e.detail.kind === 'back') {
+        navigate('/', { state: { scrollTo: 'projects' }, viewTransition: !prefersReducedMotion() });
+      } else if (e.detail.kind === 'next') {
+        openCaseStudy(e.detail.slug, navigate, null);
+      }
+    };
+    document.addEventListener('cs-navigate', onNavigate);
+    return () => document.removeEventListener('cs-navigate', onNavigate);
+  }, [navigate]);
+
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 400);
     onScroll();
@@ -221,14 +239,12 @@ export default function CaseStudyPage() {
       <section className="case-study case-study--page case-study--fullwidth">
         <ScreenNotice />
         <div className="cs-fw-wrap" ref={pageRef}>
-          <a href="/#projects" onClick={goToProjects} className="back-link back-link--arrow-only">
-            <svg width="24" height="24" viewBox="0 0 20 20" fill="none">
-              <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </a>
+          <cs-back slug={slug}></cs-back>
+          {/* Keyed by case study, so it collects the sections again when Next opens another one in place */}
+          <cs-section-nav key={`sections-${slug}`}></cs-section-nav>
 
           {/* ── Two-column intro: left = title/overview/meta, right = hero image OR text sections ── */}
-          <div className="cs-intro-columns">
+          <div className="cs-intro-columns" {...sectionProps('overview', 'Overview')}>
             {/* Left — title, overview, role + team */}
             <div className={`cs-intro-left${!study.heroImage ? ' cs-intro-left--plain' : ''}`}>
               <h1 className="section-title cs-intro-title">
@@ -326,7 +342,7 @@ export default function CaseStudyPage() {
 
           {/* Standalone text blocks — only for studies WITH a hero image (otherwise shown in right column above) */}
           {study.heroImage && study.standaloneTexts && study.standaloneTexts.map((block, i) => (
-            <div key={`st-${i}`} className={`cs-standalone-text${block.leftAlign ? ' cs-standalone-text--left' : ''}`}>
+            <div key={`st-${i}`} {...sectionProps(`st-${i}`, block.heading)} className={`cs-standalone-text${block.leftAlign ? ' cs-standalone-text--left' : ''}`}>
               <h3 className="cs-row-heading">
                 {isAdmin ? (
                   <EditableText value={block.heading} onSave={(val) => update(`standaloneTexts.${i}.heading`, val)} multiline={false} />
@@ -356,7 +372,7 @@ export default function CaseStudyPage() {
                 /* ── Text-only block ── */
                 if (row.textOnly) {
                   return (
-                    <div key={i} className="cs-standalone-text cs-row-animate cs-row-text-animated">
+                    <div key={i} {...sectionProps(`row-${i}`, row.heading)} className="cs-standalone-text cs-row-animate cs-row-text-animated">
                       {row.heading && (
                         <h3 className="cs-row-heading">
                           {isAdmin ? (
@@ -382,7 +398,7 @@ export default function CaseStudyPage() {
                 /* ── Vision layout: centered text + image below ── */
                 if (row.visionLayout) {
                   return (
-                    <div key={i} className="cs-vision-block cs-row-animate">
+                    <div key={i} {...sectionProps(`row-${i}`, row.heading)} className="cs-vision-block cs-row-animate">
                       <div className="cs-vision-text">
                         {row.heading && (
                           <h3 className="cs-row-heading">
@@ -501,7 +517,7 @@ export default function CaseStudyPage() {
                 ].filter(Boolean).join(' ');
 
                 return (
-                  <div key={i} className={rowClass}>
+                  <div key={i} {...sectionProps(`row-${i}`, row.heading)} className={rowClass}>
                     <div
                       className={imgClass}
                       style={Object.keys(imgStyle).length ? imgStyle : undefined}
@@ -603,7 +619,7 @@ export default function CaseStudyPage() {
               }
               if (block.type === 'text') {
                 return (
-                  <div key={`cb-${i}`} className="cs-standalone-text">
+                  <div key={`cb-${i}`} {...sectionProps(`cb-${i}`, block.heading)} className="cs-standalone-text">
                     <h3 className="cs-row-heading">
                       {isAdmin ? (
                         <EditableText value={block.heading} onSave={(val) => update(`closingBlocks.${i}.heading`, val)} multiline={false} />
@@ -651,7 +667,7 @@ export default function CaseStudyPage() {
 
               {/* Closing standalone text blocks (shown AFTER images) */}
               {study.closingTexts && study.closingTexts.map((block, i) => (
-                <div key={`ct-${i}`} className="cs-standalone-text">
+                <div key={`ct-${i}`} {...sectionProps(`ct-${i}`, block.heading)} className="cs-standalone-text">
                   <h3 className="cs-row-heading">
                     {isAdmin ? (
                       <EditableText value={block.heading} onSave={(val) => update(`closingTexts.${i}.heading`, val)} multiline={false} />
@@ -673,39 +689,12 @@ export default function CaseStudyPage() {
             </>
           )}
 
-          <div className="case-study-bottom-nav">
-            <a href="/#projects" onClick={goToProjects} className="back-link">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span>Back to Case Studies</span>
-            </a>
-            {nextProject && (
-              <a href={`/case-study/${nextProject.slug}`} className="back-link cs-next-link">
-                <span>Next Case Study</span>
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M7 4L13 10L7 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </a>
-            )}
-          </div>
+          {/* Back to the case studies, back to top, next case study: the same on every case study */}
+          <cs-end-nav key={`end-${slug}`} slug={slug}></cs-end-nav>
         </div>
 
         {/* Phones: tap an image to see it full screen. Admins edit images in place, so it stays off for them */}
         <ImageZoom containerRef={pageRef} watch={slug} disabled={isAdmin} />
-
-        {showBackToTop && (
-          <button
-            type="button"
-            className="cs-back-to-top"
-            onClick={scrollToTop}
-            aria-label="Back to top"
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M10 15V5M10 5L5 10M10 5L15 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-        )}
       </section>
     );
   }

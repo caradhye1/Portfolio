@@ -115,14 +115,14 @@
   position: relative;
   width: 100%;
   max-width: 420px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .hero-portrait-img {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
   display: block;
 }
@@ -234,16 +234,12 @@
     max-width: 240px;
   }
 
-  .hero-stats {
-    grid-template-columns: 1fr;
-  }
-
+  /* Stats stay side by side on phones: three short facts read faster as one row than as three tall blocks */
   .hero-stat {
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-5) var(--space-2);
   }
 
-  .hero-stat:last-child {
-    border-bottom: none;
+  .hero-stat-label {
+    font-size: var(--text-xs);
   }
 }

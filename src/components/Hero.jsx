@@ -41,6 +41,9 @@ export default function Hero() {
   }, [JSON.stringify(rotatingPhrases)]);
 
   useEffect(() => {
+    // Reduced motion: keep the first phrase still instead of typing and erasing
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
     const scheduleNext = () => {
       timeoutRef.current = setTimeout(() => {
         eraseText();

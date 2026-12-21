@@ -7,6 +7,8 @@ import { EditableText } from '../admin/EditableText.jsx';
 import { EditableImage } from '../admin/EditableImage.jsx';
 import { useAdmin } from '../admin/AdminContext.jsx';
 import CaseStudyStory from '../components/CaseStudyStory.jsx';
+import ImageZoom from '../components/ImageZoom.jsx';
+import ScreenNotice from '../components/ScreenNotice.jsx';
 import { coverTransitionName, prefersReducedMotion } from '../caseStudyNav';
 
 // Render one paragraph or an array of paragraphs. Accepts string | string[].
@@ -131,7 +133,6 @@ export default function CaseStudyPage() {
   const currentIdx = projectList.findIndex(p => p.slug === slug);
   const nextProject = currentIdx >= 0 && currentIdx < projectList.length - 1 ? projectList[currentIdx + 1] : null;
   const prevProject = currentIdx > 0 ? projectList[currentIdx - 1] : null;
-  const [showToast, setShowToast] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const pageRef = useRef(null);
 
@@ -158,14 +159,6 @@ export default function CaseStudyPage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  useEffect(() => {
-    if (!study?.fullWidth) return;
-    const check = () => setShowToast(window.innerWidth < 1280);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [study?.fullWidth]);
 
   // Scroll-triggered animations for fullWidth pages
   useEffect(() => {
@@ -226,13 +219,8 @@ export default function CaseStudyPage() {
   if (study.fullWidth) {
     return (
       <section className="case-study case-study--page case-study--fullwidth">
-        {showToast && (
-          <div className="cs-toast">
-            This page is not optimized for smaller width pages
-          </div>
-        )}
-
-        <div className="cs-fw-wrap">
+        <ScreenNotice />
+        <div className="cs-fw-wrap" ref={pageRef}>
           <a href="/#projects" onClick={goToProjects} className="back-link back-link--arrow-only">
             <svg width="24" height="24" viewBox="0 0 20 20" fill="none">
               <path d="M13 4L7 10L13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -702,6 +690,9 @@ export default function CaseStudyPage() {
             )}
           </div>
         </div>
+
+        {/* Phones: tap an image to see it full screen. Admins edit images in place, so it stays off for them */}
+        <ImageZoom containerRef={pageRef} watch={slug} disabled={isAdmin} />
 
         {showBackToTop && (
           <button

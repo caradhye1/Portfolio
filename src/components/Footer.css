@@ -66,6 +66,13 @@
 
   .footer-links-row {
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: 0 var(--space-5);
+  }
+
+  /* 44px-tall tap targets on touch screens */
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

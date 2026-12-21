@@ -1,0 +1,61 @@
+/* Larger-screen notice (ScreenNotice.jsx). System: Portfolio. The hosted pages repeat these rules in cs-kit.css. */
+.screen-notice {
+  position: fixed;
+  top: calc(var(--nav-height) + var(--space-3));
+  left: var(--container-padding);
+  right: var(--container-padding);
+  z-index: 99; /* under the navbar (100) and its menu panel (101) */
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-bg);
+  animation: screen-notice-in 0.25s ease both;
+}
+
+@keyframes screen-notice-in {
+  from { opacity: 0; transform: translateY(calc(var(--space-2) * -1)); }
+  to { opacity: 1; transform: none; }
+}
+
+.screen-notice__text {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.screen-notice__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.screen-notice__close:hover {
+  opacity: 0.7;
+}
+
+.screen-notice__close:focus-visible {
+  outline: 2px solid var(--color-bg);
+  outline-offset: -4px;
+}
+
+.screen-notice__close:active {
+  opacity: 0.5;
+}
+
+.screen-notice__close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

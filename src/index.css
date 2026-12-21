@@ -8,7 +8,7 @@
   --color-bg-cream2: #f0ede6;
   --color-text: #111111;
   --color-text-light: #555555;
-  --color-text-muted: #888888;
+  --color-text-muted: #767676; /* was #888888 (3.54:1); #767676 is 4.54:1 on white */
   --color-border: #e9eaeb;
   --color-border-dark: #111111;
   --color-accent-blue: #6366F1;
@@ -20,7 +20,7 @@
   --container-padding: 208px;
 
   --font-primary: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+  --font-mono: 'Geist Mono', monospace; /* Geist Mono is already loaded above; SF Mono is not a web font */
 
   --text-xs: 12px;
   --text-sm: 14px;
@@ -43,6 +43,11 @@
   --space-8: 64px;
   --space-9: 96px;
   --space-10: 128px;
+
+  /* Corner radius scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 160px;
 }
 
 *, *::before, *::after {
@@ -54,6 +59,16 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+}
+
+/* Reduced motion: collapse every animation and transition so state changes still happen, just instantly */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -110,7 +125,7 @@ button {
   background: #111;
   color: #fff;
   border: 1px solid #111;
-  border-radius: 160px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -138,7 +153,7 @@ button {
   background: transparent;
   color: #111;
   border: 1px solid var(--color-border);
-  border-radius: 160px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-primary);
   font-size: var(--text-base);
   font-weight: 400;
@@ -166,7 +181,7 @@ button {
   background: transparent;
   color: #111;
   border: 1px solid var(--color-border);
-  border-radius: 160px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-primary);
   font-size: var(--text-base);
   font-weight: 400;
@@ -197,7 +212,7 @@ button {
 
 /* Shared typography classes */
 .section-title {
-  font-size: clamp(28px, 3.5vw, 56px);
+  font-size: clamp(28px, 3vw, var(--text-3xl)); /* one step below the hero title, so the hero leads */
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -299,4 +314,12 @@ button {
 .fade-up-section.fade-up-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Reduced motion: sections are simply there, no slide-up */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up-section {
+    opacity: 1;
+    transform: none;
+  }
 }

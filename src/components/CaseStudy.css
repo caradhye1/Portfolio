@@ -218,23 +218,6 @@
   padding: 0 180px;
 }
 
-/* Toast message for narrow viewports */
-.cs-toast {
-  position: fixed;
-  top: calc(var(--nav-height) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  background: #111;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 12px 24px;
-  border-radius: 8px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
-  white-space: nowrap;
-}
-
 /* ── Intro two-column block (30% left / 70% right hero) ── */
 .cs-intro-columns {
   display: grid;
@@ -850,4 +833,102 @@
   margin-top: var(--space-3);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+/* ═══════════════════════════════════════════
+   Full-width layout on tablets and phones (DTE Insight, Right Reach)
+   The desktop layout keeps 180px side padding and fixed-ratio columns;
+   below 1280px that squeezed the text to one word per line.
+   ═══════════════════════════════════════════ */
+@media (max-width: 1280px) {
+  .cs-fw-wrap {
+    padding: 0 var(--space-7);
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Title card on top, hero image below */
+  .cs-intro-columns {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+  }
+
+  .cs-intro-right--text {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .case-study--fullwidth {
+    padding-top: calc(var(--nav-height) + var(--space-4));
+  }
+
+  .cs-fw-wrap {
+    padding: 0 var(--container-padding);
+  }
+
+  .cs-intro-left {
+    padding: var(--space-5);
+  }
+
+  /* Every image-and-text row stacks: image first, then its text */
+  .cs-row,
+  .cs-row--img-right,
+  .cs-row--wide,
+  .cs-row--wide.cs-row--img-right {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .cs-row--img-right .cs-row-image,
+  .cs-row--img-right .cs-row-text {
+    order: 0;
+  }
+
+  .cs-row-text {
+    padding: 0;
+  }
+
+  .cs-rows {
+    gap: var(--space-8);
+  }
+
+  /* The connector line points sideways at a neighbour that is no longer beside it */
+  .cs-row-connector {
+    display: none;
+  }
+
+  .cs-row-image--grid,
+  .cs-row-image--grid-1-2,
+  .cs-standalone-grid {
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+  }
+
+  .cs-row-image--grid-1-2 img:first-child,
+  .cs-row-image--diagonal img,
+  .cs-closing-image--original-size img {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .cs-standalone-text,
+  .cs-vision-block {
+    padding: var(--space-7) 0;
+  }
+
+  /* Long centred paragraphs are hard to read on a phone */
+  .cs-section--text,
+  .cs-standalone-text,
+  .cs-vision-block {
+    text-align: left;
+  }
+
+  .case-study-bottom-nav {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+  }
 }

@@ -40,6 +40,22 @@
   animation-play-state: paused;
 }
 
+/* Reduced motion: the logo row stands still and wraps instead of scrolling */
+@media (prefers-reduced-motion: reduce) {
+  .brands-ticker {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: var(--space-6);
+  }
+
+  /* The second copy only exists to make the scroll loop seamless */
+  .brand-ticker-item--loop {
+    display: none;
+  }
+}
+
 @keyframes ticker-scroll {
   0% {
     transform: translateX(0);

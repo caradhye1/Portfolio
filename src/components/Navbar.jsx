@@ -7,6 +7,18 @@ export default function Navbar() {
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
   const [scrollProgress, setScrollProgress] = useState(0);
+  // The phone menu remembers where it was opened, so it closes itself on any navigation
+  const here = location.pathname + location.hash;
+  const [menuOpenAt, setMenuOpenAt] = useState(null);
+  const menuOpen = menuOpenAt === here;
+  const setMenuOpen = (open) => setMenuOpenAt(open ? here : null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpenAt(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,21 +55,49 @@ export default function Navbar() {
           <span className="navbar-logo-text">Chin-May</span>
         </a>
         <div className="navbar-links">
-          {isHome ? (
-            <>
-              <a href="#colleagues" className="navbar-link">Recommendations</a>
-              <a href="#projects" className="navbar-link">Work</a>
-            </>
-          ) : (
-            <>
-              <Link to="/#colleagues" className="navbar-link">Recommendations</Link>
-              <Link to="/#projects" className="navbar-link">Work</Link>
-            </>
-          )}
-          <Link to="/publications" className="navbar-link">Publications</Link>
-          {/* <Link to="/photography" className="navbar-link">Photography</Link> */}
+          <NavLinks isHome={isHome} />
         </div>
+        <button
+          type="button"
+          className="navbar-menu-btn"
+          aria-expanded={menuOpen}
+          aria-controls="navbar-panel"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          Menu
+          <svg className="navbar-menu-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            {menuOpen
+              ? <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              : <path d="M2 5h12M2 11h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />}
+          </svg>
+        </button>
       </div>
+      {menuOpen && (
+        <div className="navbar-panel" id="navbar-panel" onClick={(e) => e.target.closest('a') && setMenuOpen(false)}>
+          <NavLinks isHome={isHome} />
+        </div>
+      )}
     </nav>
+  );
+}
+
+// The same three links in the desktop bar and the phone menu
+function NavLinks({ isHome }) {
+  return (
+    <>
+      {isHome ? (
+        <>
+          <a href="#colleagues" className="navbar-link">Recommendations</a>
+          <a href="#projects" className="navbar-link">Work</a>
+        </>
+      ) : (
+        <>
+          <Link to="/#colleagues" className="navbar-link">Recommendations</Link>
+          <Link to="/#projects" className="navbar-link">Work</Link>
+        </>
+      )}
+      <Link to="/publications" className="navbar-link">Publications</Link>
+      {/* <Link to="/photography" className="navbar-link">Photography</Link> */}
+    </>
   );
 }

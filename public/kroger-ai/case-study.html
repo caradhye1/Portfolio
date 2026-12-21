@@ -80,10 +80,10 @@
 .kr-result { margin-top: 0; max-width: none; }
 
 /* Numbered bubbles on the live demos: the kit's marker, placed by script beside the part of the demo each note
-   describes. Hover only (the demo or its note), and they never take a click, so the demo underneath keeps working.
+   describes. On hover (the demo or its note), or on phones whenever the demo is on screen; they never take a click, so the demo underneath keeps working.
    Positioned with transform; only opacity and color transition. */
 .cs-plate .cs-marker.kr-marker, .cs-plate:focus-within .cs-marker.kr-marker { left: 0; top: 0; transform: translate(var(--kr-x, 0), var(--kr-y, 0)) translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity var(--cs-duration) var(--cs-easing), background-color var(--cs-duration) var(--cs-easing), color var(--cs-duration) var(--cs-easing); }
-.cs-plate:hover .cs-marker.kr-marker, .cs-plate .cs-marker.kr-marker.is-on { opacity: 1; }
+.cs-plate:hover .cs-marker.kr-marker, .cs-plate .cs-marker.kr-marker.is-on, .cs-plate.kr-pins-on .cs-marker.kr-marker { opacity: 1; }
 .cs-plate .cs-marker.kr-marker[hidden] { display: none; }
 
 @media (max-width: 1100px) {
@@ -458,6 +458,13 @@ const pins = Object.entries(PINS).flatMap(([section, list]) => {
     return pin;
   });
 });
+// Phones have no hover, so there every demo shows all its numbers while it is on screen
+const phone = matchMedia('(max-width: 767px)');
+const inView = new IntersectionObserver((entries) => {
+  entries.forEach((e) => e.target.classList.toggle('kr-pins-on', e.isIntersecting && phone.matches));
+  wakePins();
+});
+new Set(pins.map((p) => p.plate)).forEach((plate) => inView.observe(plate));
 // Where the bubble goes, in the demo's own coordinates, or null when the part isn't showing
 function pinSpot(a, side, size, gap, frame) {
   if (a.checkVisibility && !a.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
@@ -478,7 +485,7 @@ function tickPins() {
   const size = parseFloat(css.getPropertyValue('--cs-marker')), gap = parseFloat(css.getPropertyValue('--space-1'));
   let active = false;
   pins.forEach((p) => {
-    if (!p.hot && !p.plate.matches(':hover')) return;
+    if (!p.hot && !p.plate.matches(':hover') && !p.plate.classList.contains('kr-pins-on')) return;
     active = true;
     let a = null;
     try { a = p.frame.contentDocument?.querySelector(p.sel); } catch { /* demo still loading */ }

@@ -51,6 +51,12 @@ const FALLBACK_PROJECTS = [
 //
 // returning: { slug, top } for the case study the visitor is coming back from (see HomePage). Its card is selected
 // and scrolled back to where it was in the same render, so the browser can move the hero image back into it.
+// Below 1100px a stacked list of cards replaces the tabs; keep in step with the breakpoint in Projects.css
+const NARROW = '(max-width: 1099px)';
+
+// An outcome still marked [COPY TBD] shows only in admin mode, where it can be filled in
+const showOutcome = (project, isAdmin) => project.outcome && (isAdmin || !project.outcome.includes('[COPY TBD]'));
+
 export default function Projects({ returning = null }) {
   const returnSlug = returning?.slug ?? null;
   const navigate = useNavigate();
@@ -60,6 +66,7 @@ export default function Projects({ returning = null }) {
   const { isAdmin } = useAdmin();
   const [activeSlug, setActiveSlug] = useState(returnSlug);
   const imageWrapRef = useRef(null);
+  const cardImageRefs = useRef({});
   const [animKey, setAnimKey] = useState(0);
 
   const projects = data ?? FALLBACK_PROJECTS;
@@ -68,7 +75,8 @@ export default function Projects({ returning = null }) {
   useLayoutEffect(() => {
     if (!returning) return undefined;
     forgetReturn();
-    return keepInView(() => imageWrapRef.current, (el) => placeCard(el, returning.top));
+    const cardEl = () => (window.matchMedia(NARROW).matches ? cardImageRefs.current[returning.slug] : imageWrapRef.current);
+    return keepInView(cardEl, (el) => placeCard(el, returning.top));
   }, [returning]);
 
   const handleTabClick = (i) => {
@@ -124,8 +132,7 @@ export default function Projects({ returning = null }) {
                   ) : project.title}
                   {project.wip && <span className="projects-tab-wip">WIP</span>}
                 </span>
-                {/* An outcome still marked [COPY TBD] shows only in admin mode, where it can be filled in */}
-                {project.outcome && (isAdmin || !project.outcome.includes('[COPY TBD]')) && (
+                {showOutcome(project, isAdmin) && (
                   <span className="projects-tab-outcome">
                     {isAdmin ? (
                       <EditableText
@@ -167,6 +174,38 @@ export default function Projects({ returning = null }) {
             </a>
           </div>
         </div>
+
+        {/* Below 1100px: every case study as its own card, its title and details above the image */}
+        <ul className="projects-cards">
+          {projects.map((project) => (
+            <li key={project.slug}>
+              <a
+                href={`/case-study/${project.slug}`}
+                className="projects-card"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openCaseStudy(project.slug, navigate, cardImageRefs.current[project.slug]?.getBoundingClientRect().top);
+                }}
+              >
+                <div className="projects-tab-image-wrap" ref={(el) => { cardImageRefs.current[project.slug] = el; }}>
+                  <img
+                    src={project.image}
+                    alt=""
+                    loading="lazy"
+                    className="projects-tab-img"
+                    style={{ viewTransitionName: coverTransitionName(project.slug) }}
+                  />
+                </div>
+                <span className="projects-tab-subtitle">{project.subtitle}</span>
+                <span className="projects-tab-company">
+                  {project.title}
+                  {project.wip && <span className="projects-tab-wip">WIP</span>}
+                </span>
+                {showOutcome(project, isAdmin) && <span className="projects-tab-outcome">{project.outcome}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

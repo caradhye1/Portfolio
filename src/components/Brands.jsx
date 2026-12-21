@@ -31,7 +31,11 @@ export default function Brands() {
       <div className="brands-ticker-container">
         <div className="brands-ticker">
           {tickerItems.map((brand, i) => (
-            <div key={i} className="brand-ticker-item">
+            <div
+              key={i}
+              className={`brand-ticker-item${i >= brands.length ? ' brand-ticker-item--loop' : ''}`}
+              aria-hidden={i >= brands.length || undefined}
+            >
               <img src={brand.logo} alt={brand.name} className="brand-ticker-logo" />
               <span className="brand-ticker-name">{brand.name}</span>
             </div>

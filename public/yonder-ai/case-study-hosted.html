@@ -1,3 +1,4 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yonder AI Case Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -780,6 +781,13 @@ html { scroll-behavior: smooth; }
    Cross-document view transitions: Chrome, Edge and Safari; other browsers, and reduced motion, just load the page. */
 .cs-hero__cover { display: block; width: 100%; height: auto; border-radius: var(--radius-xl); box-shadow: var(--shadow-md); view-transition-name: cover-yonder-ai; }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+/* Larger-screen notice: the system's toast, placed at the top below the chapter bar. Below 1100px only, to match the
+   portfolio's other case studies. Closing it isn't stored, so every reload shows it again. */
+.screen-note { position: fixed; top: calc(var(--size-topbar) + var(--space-4)); left: var(--space-5); right: var(--space-5); z-index: var(--layer-toast); display: flex; justify-content: center; }
+.screen-note[hidden] { display: none; }
+.screen-note .toast { width: 100%; max-width: var(--size-panel); }
+.screen-note .toast p { flex: 1; }
+@media (min-width: 1100px) { .screen-note { display: none; } }
 ::view-transition-group(*) { animation-duration: var(--duration-slow); animation-timing-function: var(--easing-standard); }
 /* Opening the case study, the homepage fades out quickly and this page fades in behind it, so through the move the
    image is the one thing in full view */
@@ -971,6 +979,16 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   </div>
   <span class="cs-progress" aria-hidden="true"></span>
 </header>
+
+<div class="screen-note" id="screen-note" role="status">
+  <div class="toast">
+    <p>These case studies are best viewed on screens above 1100 width, like a laptop.</p>
+    <button type="button" class="icon-btn" aria-label="Dismiss"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+</div>
+<script>
+  document.querySelector('#screen-note button').addEventListener('click', () => { document.getElementById('screen-note').hidden = true; });
+</script>
 
 <main id="top">
 

@@ -212,6 +212,35 @@
   .cs-anatomy { padding: var(--space-5) var(--space-7); }
   .cs-mobile { gap: var(--space-6); }
 }
+
+/* Phones: every multi-column block becomes one column. The three-routes diagram reads top to bottom
+   (start, the three routes, the result) without its connecting lines. The IA tree becomes an outline: the route
+   into Browse wraps, then each level's label sits above its own row of nodes, with no wires and no sideways scroll. */
+@media (max-width: 767px) {
+  .cs-principles, .cs-wfs, .cs-variants, .cs-card-grid, .cs-research { grid-template-columns: minmax(0, 1fr); }
+  .cs-focus { margin-top: var(--space-7); padding-top: var(--space-6); }
+  .cs-vision { padding: var(--space-5); }
+  .cs-modes { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-2); }
+  .cs-modes__lines { display: none; }
+  .cs-modes__start, .cs-modes__end, .cs-mode { grid-column: 1; grid-row: auto; margin: 0; }
+  .cs-modes__end { order: 1; }
+  .cs-ia { padding: var(--space-4); overflow-x: visible; }
+  .cs-ia__grid { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .cs-ia__flow { flex-wrap: wrap; justify-content: flex-start; height: auto; margin-bottom: var(--space-3); }
+  .cs-ia__flow .cs-ia__arrow:last-child, .cs-tree__wire { display: none; }
+  .cs-ia__levels, .cs-tree { display: contents; }
+  .cs-ia__levels p { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: var(--space-2); min-height: 0; margin-top: var(--space-3); }
+  .cs-ia__levels p:nth-child(1) { order: 1; } .cs-tree__row[data-level="1"] { order: 2; }
+  .cs-ia__levels p:nth-child(2) { order: 3; } .cs-tree__row[data-level="2"] { order: 4; }
+  .cs-ia__levels p:nth-child(3) { order: 5; } .cs-tree__row[data-level="3"] { order: 6; }
+  .cs-tree__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .cs-tree__row .cs-tnode, .cs-tree__row[data-level] .cs-tnode:nth-child(n) { grid-column: auto; width: auto; padding: var(--space-1) var(--space-3); }
+  .cs-mobile { grid-template-columns: minmax(0, 1fr); }
+  .cs-phone { width: 100%; max-width: var(--cs-phone-w); justify-self: center; }
+  .cs-compare { min-height: 0; }
+  .cs-anatomy { padding: var(--space-4); }
+  .cs-mode-detail { padding: var(--space-4); }
+}
 </style>
 </head>
 <body>

@@ -69,15 +69,15 @@
 }
 
 .projects-tab-subtitle {
-  font-size: calc(var(--text-sm) * 1.3);
+  font-size: var(--text-md);
   font-weight: 500;
-  color: var(--color-text);
+  color: var(--color-text-light); /* unselected; the selected tab goes to full ink, so selection isn't carried by the yellow line alone */
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
 
 .projects-tab-company {
-  font-size: calc(var(--text-xs) * 1.3);
+  font-size: var(--text-base);
   color: var(--color-text-muted);
   display: flex;
   align-items: center;
@@ -92,7 +92,7 @@
   color: var(--color-text-muted);
   background: var(--color-bg-cream);
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
 }
 
 .projects-tab-outcome {
@@ -102,7 +102,7 @@
 }
 
 .projects-tab--active .projects-tab-subtitle {
-  color: #111;
+  color: var(--color-text);
 }
 
 .projects-tab--active .projects-tab-company {
@@ -134,7 +134,7 @@
   display: block;
   text-decoration: none;
   color: inherit;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -150,7 +150,7 @@
   margin: 0 auto;
   aspect-ratio: 16 / 10;
   background: var(--color-bg-cream);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--color-border);
   display: flex;
@@ -188,21 +188,78 @@
   }
 }
 
+/* Cards: hidden until 1100px, below which they replace the tabs (NARROW in Projects.jsx). Each card leads with the
+   case study's title and details, then its image */
+.projects-cards {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .projects-tabs {
+    display: none;
+  }
+
+  .projects-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    list-style: none;
+  }
+
+  .projects-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+  }
+
+  .projects-card .projects-tab-image-wrap {
+    order: 1;
+    max-width: none;
+    margin-top: var(--space-3);
+    transition: border-color 0.2s ease;
+  }
+
+  .projects-card .projects-tab-subtitle {
+    font-size: var(--text-xl);
+    color: var(--color-text);
+  }
+
+  .projects-card .projects-tab-company {
+    font-size: var(--text-base);
+    color: var(--color-text-light);
+  }
+
+  .projects-card:hover .projects-tab-image-wrap {
+    border-color: var(--color-border-dark);
+  }
+
+  .projects-card:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .projects-card:active {
+    opacity: 0.6;
+  }
+}
+
 @media (max-width: 768px) {
-  .projects-tab-list {
-    gap: 0;
+  .projects-cards {
+    gap: var(--space-7);
   }
 
-  .projects-tab {
-    min-width: 120px;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .projects-tab-subtitle {
-    font-size: var(--text-xs);
-  }
-
-  .projects-tab-image-wrap {
+  .projects-card .projects-tab-image-wrap {
     aspect-ratio: 4 / 3;
+  }
+
+  .projects-card .projects-tab-subtitle {
+    font-size: var(--text-lg);
+  }
+
+  .projects-card .projects-tab-company {
+    font-size: var(--text-sm);
   }
 }

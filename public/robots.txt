@@ -1,0 +1,25 @@
+# Search engines may crawl, so they can see the "noindex" on every page (X-Robots-Tag header
+# and robots meta tag) and keep the site out of results. Blocking them here would hide that.
+# AI search and training crawlers, which don't all honor noindex, are blocked outright.
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: Diffbot
+Disallow: /
+
+User-agent: *
+Allow: /

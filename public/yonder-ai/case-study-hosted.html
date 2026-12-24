@@ -130,7 +130,7 @@
   --color-success-surface: var(--green-100);
   --color-success-text: var(--green-800);
 
-  /* Semantic: data visualisation. Categorical order is fixed. */
+  /* Semantic: data visualization. Categorical order is fixed. */
   --color-viz-1: var(--teal-600);
   --color-viz-2: var(--pink-600);
   --color-viz-3: var(--olive-600);
@@ -365,7 +365,7 @@ svg { display: block; }
 .btn--destructive:hover:not(:disabled) { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
 .btn--destructive:active:not(:disabled) { background: var(--neutral-800); color: var(--color-text-inverse); }
 
-/* Success is a resting confirmation state, so it keeps its colour while inert. */
+/* Success is a resting confirmation state, so it keeps its color while inert. */
 .btn--success, .btn--success:disabled { background: var(--color-success-surface); color: var(--color-success-text); border-color: var(--color-success); cursor: default; }
 
 .btn--sm { min-height: var(--size-control-sm); padding: var(--space-0) var(--space-4); font-size: var(--font-size-small); line-height: var(--line-height-small); border-radius: var(--radius-sm); }
@@ -465,7 +465,7 @@ svg { display: block; }
 .badge--outline { background: var(--color-surface-raised); box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-control); }
 .badge--ink { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
 
-/* Impact level glyph: three bars, filled count carries the level without colour */
+/* Impact level glyph: three bars, filled count carries the level without color */
 .level { display: inline-flex; align-items: flex-end; gap: var(--space-1); height: var(--space-4); }
 .level i { width: var(--border-width-accent); border-radius: var(--space-1); background: currentColor; opacity: 0.28; }
 .level i:nth-child(1) { height: 40%; }
@@ -677,7 +677,7 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
 .chart__tick { fill: var(--color-text-tertiary); font-size: var(--font-size-caption); font-family: var(--font-family); }
 .chart__axis-title { fill: var(--color-text-primary); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); font-family: var(--font-family); }
 /* Areas fade from the series hue to near-clear; a solid top edge carries the value. The chart must include the
-   viz-fade gradients (see chartDefs in the prototype). Colour comes from the .viz-n class on each gradient. */
+   viz-fade gradients (see chartDefs in the prototype). Color comes from the .viz-n class on each gradient. */
 .chart__fade stop { stop-color: currentColor; stop-opacity: var(--fade-start, var(--opacity-viz-area)); }
 .chart__fade stop + stop { stop-opacity: var(--opacity-viz-area-floor); }
 .chart__fade--soft { --fade-start: var(--opacity-viz-area-soft); }
@@ -891,7 +891,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 
 /* Demo 6: system */
 .system { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); align-items: stretch; }
-.is-colourless { filter: grayscale(1); }
+.is-colorless { filter: grayscale(1); }
 .encodings { display: grid; grid-template-columns: auto 1fr; gap: var(--space-5) var(--space-6); align-items: center; }
 .chain { display: flex; flex-direction: column; gap: var(--space-3); }
 .chain__step { display: grid; grid-template-columns: var(--size-label-col) minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-4) var(--space-5); border: var(--border-width-thin) solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-surface-raised); }
@@ -979,7 +979,6 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <div class="cs-wrap cs-backrow"><cs-back slug="yonder-ai"></cs-back></div>
 <header class="cs-wrap cs-hero" id="overview" data-nav="Overview">
   <div class="stack stack--loose">
-    <p class="text-overline">Yonder AI · Social Media Intelligence for Brands</p>
     <h1 class="text-hero">Building a $30M AI startup from scratch</h1>
     <p class="text-lead">Yonder AI (acquired by Primer AI) was a Series A startup that provided top global brands with social media insights using AI.</p>
     <div class="cluster">
@@ -1002,14 +1001,13 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
-        <p class="text-overline">01 · The challenge</p>
         <h2 class="text-display" id="problem-h">Building a Zero to One product in a fast-paced world of social media and AI</h2>
         <p class="text-prose">Our clients were big brands like McDonalds, The Home Depot, Walmart, and Disney, to name a few. Current client needs were crucial for revenue at a small company.</p>
-        <p class="text-prose">We started with a core idea and the technology behind it. Every feature had to ship quickly and in a way those clients would value.</p>
+        <p class="text-prose">We started with a core idea and the technology behind it. Product updates had to be shipped quickly and in a way that clients would appreciate.</p>
       </div>
       <div class="stack stack--loose">
         <blockquote class="pull">
-          <p>Our models produced far more signal than an analyst could read. The design job was to turn that signal into insight a brand team could act on.</p>
+          <p>Our models generated a ton of data, a lot more than an analyst could get through. My job was to turn that into insights a brand team could understand and use.</p>
         </blockquote>
       </div>
     </div>
@@ -1030,19 +1028,18 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="questions" aria-labelledby="questions-h" data-nav="Four questions">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">02 · The idea</p>
       <h2 class="text-display" id="questions-h">4 basic questions</h2>
       <p class="text-prose">I narrowed down much of the info we were generating into 4 basic questions based on user interviews.</p>
     </div>
     <div class="chapter__stack">
       <div class="demo">
-        <div class="demo__bar"><span class="text-overline">Try it · pick a question</span><span class="text-caption">Signals are the prototype’s sample data for one narrative</span></div>
+        <div class="demo__bar"><span class="text-overline">Pick a question to try it</span><span class="text-caption">Sample data for one narrative</span></div>
         <div class="demo__stage demo__stage--plain" id="d1"></div>
       </div>
       <ol class="why why--row">
-        <li class="why__item"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">A question is already in the analyst’s head</span><span class="text-small">A tab called Authenticity asks them to translate. A tab called “Should I care?” is the sentence they arrived with, so the label does the navigation.</span></span></li>
-        <li class="why__item"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Selecting a question shows its evidence</span><span class="text-small">Pick one and the signals behind it light up. Fourteen signals stop being a wall, and every answer can be traced to what produced it.</span></span></li>
-        <li class="why__item"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">The fourth question has no signal</span><span class="text-small">No model output answers “What can I do?”. That is where the product hands over to a person, so it gets actions and no chart.</span></span></li>
+        <li class="why__item"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Questions analysts were already asking</span><span class="text-small">I named the tabs after the questions analysts had in mind, like “Should I care?”, instead of a term like “Authenticity”. That way they could go straight to the answer they needed without learning our terminology first.</span></span></li>
+        <li class="why__item"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">See what’s behind each answer</span><span class="text-small">When you pick a question, the data behind it gets highlighted. There are 14 data points for this one narrative, which is a lot to take in at once, so I wanted analysts to focus on the ones that matter for their question.</span></span></li>
+        <li class="why__item"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Helping with the next step</span><span class="text-small">Our models couldn’t tell a client what to do about a narrative. So for “What can I do?” I designed a set of actions instead, like setting an alert or sharing the analysis with their team.</span></span></li>
       </ol>
     </div>
   </div>
@@ -1052,19 +1049,18 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="digest" aria-labelledby="digest-h" data-nav="Digest">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">03 · Daily Digest</p>
       <h2 class="text-display" id="digest-h">Daily Digest</h2>
       <p class="text-prose">A default landing page gave brands a snapshot of the overall social narratives around a topic they were tracking.</p>
       <p class="text-prose">The Filters allowed users to narrow down the specific narratives that they were looking for inside a curated report.</p>
     </div>
     <div class="chapter__split">
       <div class="stack chapter__aside">
-        <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Point at a reason to see it in the demo. Select it to keep it highlighted.</p>
+        <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to keep it highlighted.</p>
         <ol class="why" data-why>
-          <li><button class="why__item" data-spot="impact" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Impact you can read without colour</span><span class="text-small">Each badge carries a word and a three-bar level as well as its hue. An analyst scanning ten cards, or one who cannot tell red from amber, gets the same ranking.</span></span></button></li>
-          <li><button class="why__item" data-spot="filters" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Filters apply the moment you touch them</span><span class="text-small">Filtering is exploring. An Apply button makes every guess cost two clicks, so each chip acts at once and the count beside it says what you have left.</span></span></button></li>
-          <li><button class="why__item" data-spot="collapse" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Collapse what you have dealt with</span><span class="text-small">Triage is a pass through a list. Folding a card keeps its title and impact visible and gets the rest out of the way, so the page shrinks as the work gets done.</span></span></button></li>
-          <li><button class="why__item" data-spot="meter" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">One number, shown on its scale</span><span class="text-small">Inauthenticity sits at the foot of every card as a meter and a percentage. It is the fastest check on whether a loud narrative is a real one.</span></span></button></li>
+          <li><button class="why__item" data-spot="impact" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Impact that’s easy to spot</span><span class="text-small">Each impact level has a word and a small bar icon along with the color. I wanted analysts to scan through the cards and quickly find the important ones, and this also helps people who have trouble telling red and amber apart.</span></span></button></li>
+          <li><button class="why__item" data-spot="filters" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Filters that update right away</span><span class="text-small">I made each filter apply as soon as it’s selected, so analysts can try a few combinations quickly without hitting an Apply button every time. The count next to the filters shows how many narratives are left.</span></span></button></li>
+          <li><button class="why__item" data-spot="collapse" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Collapsing cards you’re done with</span><span class="text-small">Once an analyst has gone through a narrative, they can collapse the card. The title and impact level stay visible in case they need to come back to it, and the list gets shorter as they work through the digest.</span></span></button></li>
+          <li><button class="why__item" data-spot="meter" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Checking if a narrative is real</span><span class="text-small">A narrative can look bigger than it is because of fake or automated accounts. I put the inauthenticity percentage at the bottom of every card so analysts can get a quick sense of that before they spend more time on it.</span></span></button></li>
         </ol>
       </div>
       <div class="demo">
@@ -1079,21 +1075,20 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="analysis" aria-labelledby="analysis-h" data-nav="Analysis">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">04 · Narrative Analysis</p>
       <h2 class="text-display" id="analysis-h">Narrative Analysis</h2>
-      <p class="text-prose">How each narrative was performing over time. It also contained sub-page tabs like: Narrative Overview, Factions, and Authenticity.</p>
+      <p class="text-prose">This page showed how each narrative was performing over time. It also contained sub-page tabs like: Narrative Overview, Factions, and Authenticity.</p>
     </div>
     <div class="chapter__stack">
       <div class="demo">
         <div class="demo__bar"><span class="text-overline">Narrative Analysis</span><span class="badge badge--outline">Live prototype</span></div>
         <div class="demo__stage demo__stage--plain" id="d3"></div>
       </div>
-      <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Point at a reason to see it in the demo. Select it to jump to the right tab.</p>
+      <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to jump to the right tab.</p>
       <ol class="why why--row" data-why>
-        <li><button class="why__item" data-spot="chart" data-goto="who" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Scrub the chart to read a moment</span><span class="text-small">The real question is “what happened on the 29th?”. Hover, or focus the chart and use the arrow keys, and one tooltip reads every series at that moment. Nobody has to trace three bands back to an axis.</span></span></button></li>
-        <li><button class="why__item" data-spot="legend" data-goto="who" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">The legend is the control</span><span class="text-small">Select a faction to take it out and the rest re-stack from zero, so one faction’s shape can be read alone. The last one cannot be hidden, because an empty chart answers nothing.</span></span></button></li>
-        <li><button class="why__item" data-spot="chart" data-goto="who" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Stacked, in colours that mean nothing else</span><span class="text-small">Overlapping translucent areas mix into hues that belong to no faction. Stacking gives each band its own space, and the palette avoids red, amber and blue so a series is never mistaken for an impact level.</span></span></button></li>
-        <li><button class="why__item" data-spot="bars" data-goto="care" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Actual, always beside typical</span><span class="text-small">“21% inauthentic” is not an answer until you know what normal is. Every bar has its benchmark next to it, which turns a statistic into a judgement.</span></span></button></li>
+        <li><button class="why__item" data-spot="chart" data-goto="who" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Checking a specific day</span><span class="text-small">If an analyst wants to know what happened on the 29th, they can hover over that point on the chart. One tooltip shows the numbers for every faction at that time, so they don’t have to trace each one back to the axis.</span></span></button></li>
+        <li><button class="why__item" data-spot="legend" data-goto="who" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Focusing on one faction</span><span class="text-small">Analysts can click a faction in the legend to hide it and take a closer look at the others. I kept at least one faction on at all times so nobody ends up with a blank chart by accident.</span></span></button></li>
+        <li><button class="why__item" data-spot="chart" data-goto="who" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Colors that are easy to tell apart</span><span class="text-small">I stacked the factions because overlapping them would blend the colors and make the chart hard to read. I also stayed away from red, amber and blue here, since those were already used for impact levels.</span></span></button></li>
+        <li><button class="why__item" data-spot="bars" data-goto="care" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Showing what’s typical</span><span class="text-small">A number like 21% inauthentic doesn’t mean much on its own, so I put the usual level right next to it. That way an analyst can quickly tell if it’s worth worrying about.</span></span></button></li>
       </ol>
     </div>
   </div>
@@ -1103,26 +1098,25 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="factions" aria-labelledby="factions-h" data-nav="Factions">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">05 · Factions</p>
       <h2 class="text-display" id="factions-h">Factions</h2>
-      <p class="text-prose">Understanding which groups are driving specific narratives with graph visualizations. Each faction carries influence, impact, authenticity, political alignment and platform data. Written out as text, that becomes a wall no analyst can act on quickly.</p>
+      <p class="text-prose">This page helped analysts understand which groups are driving specific narratives, with graph visualizations. User feedback told us that the insights were too text-heavy and difficult to act on for our audience.</p>
       <p class="text-prose">I worked on capturing the essential insights in a conceptual wireframe. The goal was to make complex faction data visually digestible for marketing, brand, and communication analysts at top brands.</p>
     </div>
     <div class="chapter__split">
       <div class="stack chapter__aside">
-        <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Point at a reason to see it in the demo. Select it to switch view.</p>
+        <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to switch view.</p>
         <ol class="why" data-why>
-          <li><button class="why__item" data-spot="sentence" data-goto="sentence" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">The same facts cost more as sentences</span><span class="text-small">Switch to the sentence view. Nothing is missing, but every fact has to be read, held and compared in your head. That is the cost the signal view removes.</span></span></button></li>
-          <li><button class="why__item" data-spot="scales" data-goto="live" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">A level is shown with its whole scale</span><span class="text-small">“Low” means little alone. Three megaphones, or five steps from far left to far right, show the range and where this faction sits on it, so no legend is needed.</span></span></button></li>
-          <li><button class="why__item" data-spot="info" data-goto="live" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Definitions wait until they are asked for</span><span class="text-small">Each card’s info button explains its measure on hover or keyboard focus. A new analyst can learn the vocabulary, and an experienced one never reads it twice.</span></span></button></li>
-          <li><button class="why__item" data-spot="desc" data-goto="live" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Words keep the job words are good at</span><span class="text-small">Who a faction is stays a sentence. Identity is a story. Quantities become graphics, and the two no longer compete for the same paragraph.</span></span></button></li>
+          <li><button class="why__item" data-spot="sentence" data-goto="sentence" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Too much to read as text</span><span class="text-small">This view shows the same information written out as sentences. Nothing is missing, but an analyst has to read every line and compare the numbers in their head. I wanted them to get all of this at a glance.</span></span></button></li>
+          <li><button class="why__item" data-spot="scales" data-goto="live" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Showing the full range</span><span class="text-small">Seeing “Low” on its own doesn’t tell you much. I used three megaphones for impact and five steps for political alignment, so analysts can see the whole range and where the faction falls on it.</span></span></button></li>
+          <li><button class="why__item" data-spot="info" data-goto="live" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Definitions when you need them</span><span class="text-small">Some of these measures need an explanation if you’re new to the product. I added an info button on each card that explains what it means, so it’s there for new analysts and out of the way for experienced ones.</span></span></button></li>
+          <li><button class="why__item" data-spot="desc" data-goto="live" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Keeping a short description</span><span class="text-small">I kept a short written description for each faction, because that’s the easiest way to explain who they are. The numbers became visuals, so both are easy to take in together.</span></span></button></li>
         </ol>
       </div>
       <div class="demo">
         <div class="demo__bar"><span class="text-overline">Faction profile · QAnon</span>
           <div class="cluster" role="group" aria-label="View">
-            <button class="chip" data-view="live" aria-pressed="true">As signals</button>
-            <button class="chip" data-view="sentence" aria-pressed="false">As sentences</button>
+            <button class="chip" data-view="live" aria-pressed="true">As visuals</button>
+            <button class="chip" data-view="sentence" aria-pressed="false">As text</button>
           </div>
         </div>
         <div class="demo__stage demo__stage--plain stack stack--loose" data-pane="live">
@@ -1157,7 +1151,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
             <div class="cluster"><h3 class="text-h1">QAnon</h3><span class="badge badge--ink">Adversarial</span></div>
             <p class="text-body">QAnon believers are far-right, fringe conspiracy theorists. They follow Q, an anonymous influencer claiming to be a top government official.</p>
             <p class="text-body">QAnon has low influence on the narratives it joins, at roughly 22% of the scale. Its activity lands with low impact on the general public, the lowest of three levels. Its accounts sit on the far right of a five-step political spectrum that runs from far left to far right. Around 13% of its accounts appear inauthentic. It posts most on 8kun, which accounts for 40% of its activity, followed by 4chan at 30%, and reddit and Twitter at 13% each.</p>
-            <p class="text-caption">The same facts as the signal view, written out. Figures are the prototype’s sample data.</p>
+            <p class="text-caption">This is the same information as the visual view, written out. The numbers are sample data.</p>
           </div>
         </div>
       </div>
@@ -1169,7 +1163,6 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="curation" aria-labelledby="curation-h" data-nav="Curation">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">06 · Curation and Convos</p>
       <h2 class="text-display" id="curation-h">Curation Tools</h2>
       <p class="text-prose">The Curation page (or Convos) is where curated conversations and insights were generated, with tools for editing and managing curated conversations.</p>
     </div>
@@ -1178,12 +1171,12 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
         <div class="demo__bar"><span class="text-overline">Curate a digest · edit a conversation</span><span class="badge badge--outline">Live prototype</span></div>
         <div class="demo__stage demo__stage--plain" id="d5"></div>
       </div>
-      <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Point at a reason to see it in the demo. Select it to keep it highlighted.</p>
+      <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to keep it highlighted.</p>
       <ol class="why why--row" data-why>
-        <li><button class="why__item" data-spot="remove" data-goto="live" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Undo, not “Are you sure?”</span><span class="text-small">Remove a narrative and it goes at once, with an Undo beside the confirmation. Confirmation dialogs get clicked through. Undo keeps the work fast and makes the mistake cheap.</span></span></button></li>
-        <li><button class="why__item" data-spot="move" data-goto="live" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Reordering that works from the keyboard</span><span class="text-small">Order is an editorial decision, so it gets explicit up and down buttons. Focus follows the row you moved and its new position is announced.</span></span></button></li>
-        <li><button class="why__item" data-spot="tags" data-goto="live" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Keywords are objects, not a string</span><span class="text-small">Enter or a comma turns what you typed into a tag, and Backspace takes the last one back. Nobody has to get separators or quoting right.</span></span></button></li>
-        <li><button class="why__item" data-spot="readback" data-goto="live" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">The query reads itself back</span><span class="text-small">Boolean logic is where people who are not engineers go wrong. As you edit, the query is restated as a plain sentence, so “any of” and “none of” mix-ups surface before anything is saved.</span></span></button></li>
+        <li><button class="why__item" data-spot="remove" data-goto="live" aria-pressed="false"><span class="why__num">1</span><span class="stack stack--tight"><span class="text-h3">Removing a narrative quickly</span><span class="text-small">Here the Remove action is made fast and easy for a user to remove a narrative from the digest. If a user hits it by mistake, they can undo it quickly right there, instead of a heavier confirmation like “Are you sure?” that’s often used for bigger decisions.</span></span></button></li>
+        <li><button class="why__item" data-spot="move" data-goto="live" aria-pressed="false"><span class="why__num">2</span><span class="stack stack--tight"><span class="text-h3">Putting the important narratives first</span><span class="text-small">The order of the digest matters because it decides what readers see first. I added simple up and down buttons so analysts can move a narrative exactly where they want it.</span></span></button></li>
+        <li><button class="why__item" data-spot="tags" data-goto="live" aria-pressed="false"><span class="why__num">3</span><span class="stack stack--tight"><span class="text-h3">Adding keywords as tags</span><span class="text-small">Each keyword turns into its own tag, so analysts can easily see what they’ve added and remove one with a click. They don’t have to worry about getting the formatting right.</span></span></button></li>
+        <li><button class="why__item" data-spot="readback" data-goto="live" aria-pressed="false"><span class="why__num">4</span><span class="stack stack--tight"><span class="text-h3">Explaining the search in plain English</span><span class="text-small">Building a search with “any of” and “none of” can get confusing pretty quickly. I added a sentence that explains the search in plain English and updates as you go, so analysts can catch a mistake before they save.</span></span></button></li>
       </ol>
     </div>
   </div>
@@ -1194,17 +1187,16 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
-        <p class="text-overline">07 · Design system</p>
-        <h2 class="text-display" id="system-h">One system behind 25+ pages</h2>
-        <p class="text-prose">Moving fast with a small team meant every screen had to come from the same parts. I built the product on one design system: three tiers of tokens, one icon grid and stroke weight, and hover, focus, pressed and disabled states on every control.</p>
-        <p class="text-prose">The full documentation covers foundations, iconography, every component, the anatomy of each page and the interaction patterns, all running live.</p>
+        <h2 class="text-display" id="system-h">A design system for 25+ pages</h2>
+        <p class="text-prose">We were a small team moving pretty quickly, so I created a design system to keep all the pages consistent. It covered colors, typography, spacing, icons and all the components, along with their hover, focus, pressed and disabled states.</p>
+        <p class="text-prose">You can go through the whole system here, including the components, how each page is put together and how the interactions work.</p>
         <div class="cluster"><a class="btn btn--primary" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">Open the design system<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a></div>
       </div>
       <dl class="figures">
-        <div><dt class="text-small">design tokens in one stylesheet</dt><dd id="fig-tokens">—</dd></div>
-        <div><dt class="text-small">text and control colour pairs measured, all passing WCAG AA</dt><dd>26 of 26</dd></div>
-        <div><dt class="text-small">states on every interactive control</dt><dd>4</dd></div>
-        <div><dt class="text-small">typeface, and one icon stroke weight</dt><dd>1</dd></div>
+        <div><dt class="text-small">design tokens</dt><dd id="fig-tokens">—</dd></div>
+        <div><dt class="text-small">color combinations that meet WCAG AA contrast</dt><dd>26 of 26</dd></div>
+        <div><dt class="text-small">states designed for every control</dt><dd>4</dd></div>
+        <div><dt class="text-small">typeface across the whole product</dt><dd>1</dd></div>
       </dl>
     </div>
     <div class="chapter__stack">
@@ -1217,9 +1209,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 <section class="chapter" id="prototype" aria-labelledby="prototype-h" data-nav="Prototype">
   <div class="cs-wrap">
     <div class="chapter__head">
-      <p class="text-overline">08 · The prototype</p>
       <h2 class="text-display" id="prototype-h">The full prototype</h2>
-      <p class="text-prose">The whole product, running live in its own tab so it feels like the real thing: filter the digest, open a narrative, read a faction, edit a conversation, set an alert. It is built for a desktop screen.</p>
+      <p class="text-prose">Here’s the whole product as an interactive prototype. You can filter the digest, open a narrative, look into a faction, edit a conversation and set up an alert. It’s designed for a desktop screen, so it works best on a laptop or larger.</p>
     </div>
     <a class="demo launch" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">
       <span class="demo__bar"><span class="text-overline">Yonder AI · interactive prototype</span><span class="badge badge--outline">Opens in a new tab<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span></span>
@@ -1229,7 +1220,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
     <ul class="launch__try">
       <li><span class="text-h3">Daily Digest</span><span class="text-small">Filter by impact, collapse cards, sort and page through days.</span></li>
       <li><span class="text-h3">Narrative Analysis</span><span class="text-small">Open a narrative and move through the four questions.</span></li>
-      <li><span class="text-h3">Factions</span><span class="text-small">Read who is driving a narrative, as signals rather than sentences.</span></li>
+      <li><span class="text-h3">Factions</span><span class="text-small">See who is driving a narrative and how much influence they have.</span></li>
       <li><span class="text-h3">Convos and Alerts</span><span class="text-small">Build a query, curate a digest and set up an alert.</span></li>
     </ul>
   </div>
@@ -1240,13 +1231,12 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
   <div class="cs-wrap">
     <div class="chapter__split">
       <div class="prose">
-        <p class="text-overline">09 · Outcome</p>
         <h2 class="text-display" id="outcome-h">An amazing 0-1 startup experience</h2>
         <p class="text-prose">Over 14 months we built a 25+ page product experience with considerable backend lift, NLP and data science.</p>
         <p class="text-prose">Overall creating Yonder AI was an amazing 0-1 startup experience. To see a business built from nothing is one of my favorite things to experience.</p>
       </div>
       <dl class="figures">
-        <div><dt class="text-small">months, from nothing to a product</dt><dd>14</dd></div>
+        <div><dt class="text-small">months to build the product</dt><dd>14</dd></div>
         <div><dt class="text-small">pages in the product experience</dt><dd>25+</dd></div>
         <div><dt class="text-small">startup, acquired by Primer AI</dt><dd>Series A</dd></div>
       </dl>
@@ -1256,7 +1246,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 
 <footer class="cs-footer">
   <div class="cs-wrap stack">
-    <p class="text-small"><strong>About this page.</strong> Every product visual on this page is built from live components of the Yonder AI design system. Data in the demos is illustrative sample data.</p>
+    <p class="text-small"><strong>About this page.</strong> The product visuals on this page are interactive and use the Yonder AI design system. The numbers in them are sample data.</p>
     <div class="cluster"><a class="link" href="/case-study/yonder-ai/prototype" target="_blank" rel="noopener">Interactive prototype<span class="visually-hidden"> (opens in a new tab)</span></a><a class="link" href="/case-study/yonder-ai/design-system" target="_blank" rel="noopener">Design system<span class="visually-hidden"> (opens in a new tab)</span></a></div>
     <cs-end-nav slug="yonder-ai"></cs-end-nav>
   </div>
@@ -1291,7 +1281,7 @@ const NARRATIVES = {
 const impactBadge = (k) => `<span class="badge badge--impact-${k}" data-spot-id="impact"><span class="level level--${IMPACT[k].level}" aria-hidden="true"><i></i><i></i><i></i></span>${IMPACT[k].label}</span>`;
 const impactMark = (k) => `<span class="impact-mark impact-mark--${k}" aria-label="${IMPACT[k].label}">${IMPACT[k].letter}</span>`;
 
-/* ---------- shared behaviour: version toggles, spotlight, toast ---------- */
+/* ---------- shared behavior: version toggles, spotlight, toast ---------- */
 function setView(demo, view) {
   $$('[data-view]', demo).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   $$('[data-pane]', demo).forEach((p) => { p.hidden = p.dataset.pane !== view; });
@@ -1356,16 +1346,16 @@ let d1 = null;
 function renderD1(focusKey) {
   const n = d1 ? SIGNALS.filter((s) => s[2].includes(d1)).length : 0;
   put($('#d1'), `<div class="compress ${d1 ? 'has-pick' : ''}">
-    <table class="table"><caption>What the pipeline produced for “McDonalds, TigrayGenocide”</caption>
+    <table class="table"><caption>What our models generated for “McDonalds, TigrayGenocide”</caption>
       <thead><tr><th scope="col">Signal</th><th scope="col">Value</th></tr></thead>
       <tbody>${SIGNALS.map(([l, v, q]) => `<tr class="${d1 && q.includes(d1) ? 'is-match' : ''}"><td>${l}</td><td>${v}</td></tr>`).join('')}</tbody></table>
     <div class="compress__side">
       <div class="cluster" role="group" aria-label="Question">${Object.entries(QUESTIONS).map(([k, [l]]) => `<button class="chip" data-q="${k}" data-key="q-${k}" aria-pressed="${d1 === k}">${l}</button>`).join('')}</div>
       <div class="card card--flat stack" aria-live="polite">
-        ${d1 ? `<p class="text-overline">${n} of ${SIGNALS.length} signals answer this</p><h3 class="text-h2">${QUESTIONS[d1][0]}</h3><p class="text-body">${QUESTIONS[d1][1]}</p>
-          ${d1 === 'what' ? '<p class="text-small">No signal answers this one. The product stops describing and offers actions.</p>' : ''}
+        ${d1 ? `<p class="text-overline">${n} of ${SIGNALS.length} signals help answer this</p><h3 class="text-h2">${QUESTIONS[d1][0]}</h3><p class="text-body">${QUESTIONS[d1][1]}</p>
+          ${d1 === 'what' ? '<p class="text-small">Our models couldn’t answer this one, so I gave analysts a few actions to choose from.</p>' : ''}
           <div><a class="btn btn--tonal btn--sm" href="#analysis" data-open-tab="${d1}">See this view${icon('chevron-right', 'icon--sm')}</a></div>`
-        : `<p class="text-overline">${SIGNALS.length} signals, one narrative</p><h3 class="text-h2">Pick a question</h3><p class="text-body">Each question is answered by a handful of these signals. Select one to see which.</p>`}
+        : `<p class="text-overline">${SIGNALS.length} signals for one narrative</p><h3 class="text-h2">Pick a question</h3><p class="text-body">Each question uses a few of these signals. Pick one to see which ones.</p>`}
       </div>
     </div></div>`, focusKey);
 }
@@ -1600,17 +1590,17 @@ const CHAINS = {
 const d6 = { gray: false, pick: 'action' };
 function renderD6(focusKey) {
   const c = CHAINS[d6.pick], hex = tokenValue(c.chain[1]), ratio = contrast(hex, tokenValue(c.against));
-  put($('#d6'), `<section class="demo"><div class="demo__bar"><span class="text-overline">Colour means one thing</span><button class="chip" data-act="gray" data-key="gray" aria-pressed="${d6.gray}">Remove colour</button></div>
+  put($('#d6'), `<section class="demo"><div class="demo__bar"><span class="text-overline">Colors for impact</span><button class="chip" data-act="gray" data-key="gray" aria-pressed="${d6.gray}">Remove color</button></div>
       <div class="demo__stage demo__stage--plain stack stack--loose">
-        <p class="text-body">Red, amber and blue are reserved for narrative impact and appear nowhere else. Purple acts, ink selects, and a destructive action is ink too. Because colour has one job, it can be taken away and the level still reads.</p>
-        <div class="encodings ${d6.gray ? 'is-colourless' : ''}">
+        <p class="text-body">I kept red, amber and blue only for impact levels, so when analysts see red they know it’s something important. Each level also has a word, a letter or an icon with it, so it’s still easy to read without the color.</p>
+        <div class="encodings ${d6.gray ? 'is-colorless' : ''}">
           <span class="text-caption">Badge</span><span class="cluster">${Object.keys(IMPACT).map((k) => impactBadge(k).replace(' data-spot-id="impact"', '')).join('')}</span>
           <span class="text-caption">Dense list</span><span class="cluster">${Object.keys(IMPACT).map(impactMark).join('')}</span>
           <span class="text-caption">Scale</span><span>${scale(['low', 'moderate', 'high'], 1, 'Moderate')}</span>
         </div>
-        <p class="text-small" aria-live="polite">${d6.gray ? 'Colour removed. A word, a letter, a bar count or a pointer still carries each level.' : 'Select “Remove colour” to see what is left when the hue is gone.'}</p>
+        <p class="text-small" aria-live="polite">${d6.gray ? 'With the color off, you can still tell the levels apart from the words, letters and bars.' : 'Select “Remove color” to see how the levels look without it.'}</p>
       </div></section>
-    <section class="demo"><div class="demo__bar"><span class="text-overline">Every value has an address</span><span class="text-caption">Resolved live from the stylesheet</span></div>
+    <section class="demo"><div class="demo__bar"><span class="text-overline">How the colors are connected</span><span class="text-caption">Live values from the design system</span></div>
       <div class="demo__stage demo__stage--plain stack">
         <div class="cluster" role="group" aria-label="Component">${Object.entries(CHAINS).map(([k, v]) => `<button class="chip" data-act="pick" data-arg="${k}" data-key="pick-${k}" aria-pressed="${d6.pick === k}">${v.label}</button>`).join('')}</div>
         <div class="chain__preview">${c.preview}</div>
@@ -1619,7 +1609,7 @@ function renderD6(focusKey) {
           <li class="chain__step"><span class="text-overline">Role</span><code class="token">${c.chain[0]}</code><span class="chain__swatch" style="--swatch:var(${c.chain[0]})"></span></li>
           <li class="chain__step"><span class="text-overline">Primitive</span><code class="token">${c.chain[1]} · ${hex}</code><span class="chain__swatch" style="--swatch:var(${c.chain[1]})"></span></li>
         </ol>
-        <p class="text-small"><strong>${ratio.toFixed(2)}:1</strong> against ${c.what}. The requirement is ${c.need}:1, so it ${ratio >= c.need ? 'passes' : 'fails'}. Change the primitive once and every component that uses the role follows.</p>
+        <p class="text-small"><strong>${ratio.toFixed(2)}:1</strong> against ${c.what}. The requirement is ${c.need}:1, so it ${ratio >= c.need ? 'passes' : 'fails'}. If we change the base color once, every component that uses it gets updated.</p>
       </div></section>`, focusKey);
 }
 $('#d6').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'gray') d6.gray = !d6.gray; else d6.pick = b.dataset.arg; renderD6(b.dataset.key); });

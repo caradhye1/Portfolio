@@ -124,7 +124,7 @@
   --color-success-surface: var(--green-100);
   --color-success-text: var(--green-800);
 
-  /* Semantic: data visualisation. Categorical order is fixed. */
+  /* Semantic: data visualization. Categorical order is fixed. */
   --color-viz-1: var(--teal-600);
   --color-viz-2: var(--pink-600);
   --color-viz-3: var(--olive-600);
@@ -359,7 +359,7 @@ svg { display: block; }
 .btn--destructive:hover:not(:disabled) { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
 .btn--destructive:active:not(:disabled) { background: var(--neutral-800); color: var(--color-text-inverse); }
 
-/* Success is a resting confirmation state, so it keeps its colour while inert. */
+/* Success is a resting confirmation state, so it keeps its color while inert. */
 .btn--success, .btn--success:disabled { background: var(--color-success-surface); color: var(--color-success-text); border-color: var(--color-success); cursor: default; }
 
 .btn--sm { min-height: var(--size-control-sm); padding: var(--space-0) var(--space-4); font-size: var(--font-size-small); line-height: var(--line-height-small); border-radius: var(--radius-sm); }
@@ -459,7 +459,7 @@ svg { display: block; }
 .badge--outline { background: var(--color-surface-raised); box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-border-control); }
 .badge--ink { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
 
-/* Impact level glyph: three bars, filled count carries the level without colour */
+/* Impact level glyph: three bars, filled count carries the level without color */
 .level { display: inline-flex; align-items: flex-end; gap: var(--space-1); height: var(--space-4); }
 .level i { width: var(--border-width-accent); border-radius: var(--space-1); background: currentColor; opacity: 0.28; }
 .level i:nth-child(1) { height: 40%; }
@@ -671,7 +671,7 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
 .chart__tick { fill: var(--color-text-tertiary); font-size: var(--font-size-caption); font-family: var(--font-family); }
 .chart__axis-title { fill: var(--color-text-primary); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); font-family: var(--font-family); }
 /* Areas fade from the series hue to near-clear; a solid top edge carries the value. The chart must include the
-   viz-fade gradients (see chartDefs in the prototype). Colour comes from the .viz-n class on each gradient. */
+   viz-fade gradients (see chartDefs in the prototype). Color comes from the .viz-n class on each gradient. */
 .chart__fade stop { stop-color: currentColor; stop-opacity: var(--fade-start, var(--opacity-viz-area)); }
 .chart__fade stop + stop { stop-opacity: var(--opacity-viz-area-floor); }
 .chart__fade--soft { --fade-start: var(--opacity-viz-area-soft); }
@@ -1556,7 +1556,7 @@ function viewConvo(id) {
       <section class="stack" aria-labelledby="queries-h">
         <div class="cluster cluster--between">
           <div><h2 class="text-h2 cluster" id="queries-h">Queries ${infoBtn('Each group is a set of keyword conditions. A post matches the conversation if it matches any group.')}</h2><p class="text-small">Match any of the following conditions</p></div>
-          <div class="cluster"><button class="link" data-action="proto-note" data-arg="Querying best practices opens the help centre in the full product" data-key="best">Querying best practices</button>
+          <div class="cluster"><button class="link" data-action="proto-note" data-arg="Querying best practices opens the help center in the full product" data-key="best">Querying best practices</button>
             <button class="btn btn--tonal btn--sm" data-action="proto-note" data-arg="Import is not part of this prototype" data-key="import">${icon('download', 'icon--sm')}Import queries</button>
             <button class="icon-btn icon-btn--sm" data-action="proto-note" data-arg="Queries exported" data-key="export" aria-label="Export queries" data-tooltip="Export queries" data-tooltip-side="left">${icon('upload', 'icon--sm')}</button></div>
         </div>

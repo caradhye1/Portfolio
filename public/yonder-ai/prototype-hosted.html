@@ -505,7 +505,6 @@ svg { display: block; }
 /* Narrative card */
 .narrative-card { position: relative; background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6) var(--space-7); transition: box-shadow var(--duration-base) var(--easing-standard), transform var(--duration-base) var(--easing-standard), border-color var(--duration-base) var(--easing-standard); }
 .narrative-card:hover { box-shadow: var(--shadow-md); transform: var(--lift); border-color: var(--color-border-brand); }
-.narrative-card.is-flagged { border-left: var(--border-width-accent) solid var(--color-selected); }
 .narrative-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); }
 .narrative-card__title { border: var(--space-0); background: none; padding: var(--space-0); text-align: left; cursor: pointer; font-size: var(--font-size-h2); line-height: var(--line-height-h2); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); border-radius: var(--radius-xs); transition: color var(--duration-fast) var(--easing-standard); }
 .narrative-card__title:hover { color: var(--color-text-link-hover); text-decoration: underline; text-underline-offset: var(--space-2); }
@@ -517,6 +516,22 @@ svg { display: block; }
 .narrative-card.is-collapsed .narrative-card__body { display: none; }
 .narrative-card__quote { padding-left: var(--space-5); border-left: var(--border-width-accent) solid var(--color-border-subtle); font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 .narrative-card__footer { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-4); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+/* Thread inside a narrative card: source first, a thin line joins the replies. Logos stay neutral, impact owns color */
+.source { display: flex; flex-direction: column; }
+.source__post { position: relative; display: flex; gap: var(--space-4); }
+.source__post.has-next { padding-bottom: var(--space-6); }
+.source__post.has-next::before { content: ""; position: absolute; top: var(--space-7); bottom: calc(var(--space-2) * -1); left: calc(var(--size-icon-md) / 2); border-left: var(--border-width-thin) solid var(--color-border-default); }
+.source__node { width: var(--size-icon-md); flex-shrink: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-1); }
+.source__logo { width: var(--size-icon-md); height: var(--size-icon-md); fill: currentColor; color: var(--color-text-secondary); }
+.source__dot { width: var(--space-3); height: var(--space-3); margin-top: var(--space-3); border-radius: var(--radius-pill); border: var(--border-width-thin) solid var(--color-border-control); background: var(--color-surface-raised); }
+.source__content { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.source__by { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-0) var(--space-4); }
+.source__text { color: var(--color-text-primary); overflow-wrap: anywhere; }
+.source__text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.source__toggle, .source__original { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-icon-lg); font-size: var(--font-size-small); line-height: var(--line-height-small); text-decoration-color: transparent; }
+.source__original { font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+.source__original .icon { width: var(--space-4); height: var(--space-4); }
+.source__toggle[hidden] { display: none; }
 
 /* Meter: fill scales with transform, never width */
 .meter { flex: 1; height: var(--size-meter); border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden; }
@@ -903,6 +918,7 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
 </svg>
 
@@ -928,6 +944,7 @@ a.menu__item { text-decoration: none; justify-content: flex-start; }
 <div id="modal-root"></div>
 <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
 
+<script src="/yonder-ai/post-thread.js"></script>
 <script>
 /* ========================================================================
    Yonder AI prototype. Sample data is illustrative; copy marked [COPY TBD]
@@ -955,7 +972,7 @@ const NARRATIVES = {
     post: 'Welcome eco-friendlies! Today we have everyone’s favorite unnatural company McDonalds using more than 4 MILLION plastic cups a year! Did you know climate change is a real thing! Find out what else is swept underneath the rug!' },
   pronouns: { title: 'McDonalds Employees Sharing Pronouns on Badge', impact: 'low', trajectory: 'steady', flagged: true, factions: ['Populist Right', 'Twitter Conspirators'], inauth: 0.12,
     post: 'McDonalds wanting staff to show their pronouns on a badge for Pride Month (ENGLAND) So my housemate just told me that to ‘support’ Pride Month McDonalds employees are supposed to be having their pronouns on a separate badge next to their name.' },
-  masks: { title: 'McDonalds, masks in Palm Beach', impact: 'high', trajectory: 'rising', flagged: false, factions: ['Populist Right', 'QAnon'], inauth: 0.47, post: '[COPY TBD] Sample post for this narrative.' },
+  masks: { title: 'McDonalds, masks in Palm Beach', impact: 'high', trajectory: 'rising', flagged: false, factions: ['Populist Right', 'QAnon'], inauth: 0.47, post: '@McDonalds please end your requirement to wear masks in Palm Beach County as the government mandate has been lifted. Your customers can still wear them if they want; however, end your mandate, just like the government has. Thank you.' },
   pay: { title: 'McDonalds Pay Your Employees', impact: 'moderate', trajectory: 'steady', flagged: false, factions: ['Social Action', 'Antifa'], inauth: 0.18, post: '[COPY TBD] Sample post for this narrative.' },
   boycott: { title: 'Boycott McDonalds for supporting GB [COPY TBD]', impact: 'low', trajectory: 'falling', flagged: false, factions: ['Twitch Gamers'], inauth: 0.08, post: '[COPY TBD] Sample post for this narrative.' },
 };
@@ -1012,7 +1029,7 @@ function narrativeCard(id) {
   const n = NARRATIVES[id];
   const starred = state.starred.has(id), collapsed = state.collapsed.has(id);
   return `
-  <li><article class="narrative-card ${n.flagged ? 'is-flagged' : ''} ${collapsed ? 'is-collapsed' : ''}" aria-labelledby="nt-${id}">
+  <li><article class="narrative-card ${collapsed ? 'is-collapsed' : ''}" aria-labelledby="nt-${id}">
     ${n.flagged ? `<span class="badge badge--ink flag-badge">${icon('flag')}Flagged</span>` : ''}
     <div class="narrative-card__header">
       <button class="narrative-card__title" id="nt-${id}" data-action="open-narrative" data-arg="${id}" data-key="title-${id}">${esc(n.title)}</button>
@@ -1027,7 +1044,7 @@ function narrativeCard(id) {
       ${n.factions.map((x) => `<a class="link text-small" href="#/factions/${FACTION_IDS[x]}">${x}</a>`).join('')}
     </div>
     <div class="narrative-card__body">
-      <blockquote class="narrative-card__quote">${esc(n.post)}</blockquote>
+      ${PostThread.html(id) || `<blockquote class="narrative-card__quote">${esc(n.post)}</blockquote>`}
       <div class="narrative-card__footer">
         <span class="text-caption inauth-label">Inauthenticity</span>
         <span class="meter" role="img" aria-label="Inauthenticity ${pct(n.inauth)}"><span class="meter__fill" style="--meter-value:${n.inauth}"></span></span>
@@ -1654,7 +1671,7 @@ function viewAlert(id) {
   if (!a) return `<div class="app__column"><div class="page-header"><a class="back-link" href="#/alerts">${icon('chevron-left', 'icon--sm')}Alerts</a></div>
     <div class="empty-state"><span class="empty-state__icon">${icon('bell', 'icon--lg')}</span><h1 class="text-h2">This alert was deleted</h1><p class="text-small">It no longer collects mentions. Go back to see your other alerts.</p><a class="btn btn--secondary" href="#/alerts">Back to Alerts</a></div></div>`;
   const n = a.narrative && NARRATIVES[a.narrative];
-  const t = a.thread || (n && { mentions: 1, date: a.created, root: { text: n.post, time: '9:00 AM', platform: 'Twitter' }, replies: [], originating: n.factions.slice(0, 1), amplifying: n.factions });
+  const t = a.thread || (n && { mentions: 1, date: a.created, root: { text: n.post, time: '9:00 AM', platform: PostThread.platform(a.narrative) || 'Twitter' }, replies: [], originating: n.factions.slice(0, 1), amplifying: n.factions });
   const meta = (p, date) => `<ul class="thread__meta">${p.author ? `<li><strong>${esc(p.author)}</strong></li>` : ''}<li>${date ? fmtDate(date) + ' at ' : ''}${p.time}</li><li>${p.platform}</li></ul>`;
   const factions = (title, list) => `<div class="stack stack--tight"><h3 class="text-overline">${title}</h3><ul class="faction-list">${list.map((x) => `<li>${factionLink(x)}</li>`).join('')}</ul></div>`;
   const shownCount = t ? 1 + t.replies.length : 0;
@@ -1717,6 +1734,7 @@ function render(focusKey) {
   if (state.pop && state.pop === lastPop) $$('.popover').forEach((p) => p.classList.add('is-static'));
   lastPop = state.pop;
   if (focusKey) $(`[data-key="${CSS.escape(focusKey)}"]`)?.focus();
+  PostThread.measure();
 }
 
 /* ---------- toast ---------- */

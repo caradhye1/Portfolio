@@ -511,7 +511,6 @@ svg { display: block; }
 /* Narrative card */
 .narrative-card { position: relative; background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6) var(--space-7); transition: box-shadow var(--duration-base) var(--easing-standard), transform var(--duration-base) var(--easing-standard), border-color var(--duration-base) var(--easing-standard); }
 .narrative-card:hover { box-shadow: var(--shadow-md); transform: var(--lift); border-color: var(--color-border-brand); }
-.narrative-card.is-flagged { border-left: var(--border-width-accent) solid var(--color-selected); }
 .narrative-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); }
 .narrative-card__title { border: var(--space-0); background: none; padding: var(--space-0); text-align: left; cursor: pointer; font-size: var(--font-size-h2); line-height: var(--line-height-h2); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); border-radius: var(--radius-xs); transition: color var(--duration-fast) var(--easing-standard); }
 .narrative-card__title:hover { color: var(--color-text-link-hover); text-decoration: underline; text-underline-offset: var(--space-2); }
@@ -523,6 +522,22 @@ svg { display: block; }
 .narrative-card.is-collapsed .narrative-card__body { display: none; }
 .narrative-card__quote { padding-left: var(--space-5); border-left: var(--border-width-accent) solid var(--color-border-subtle); font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 .narrative-card__footer { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-4); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+/* Thread inside a narrative card: source first, a thin line joins the replies. Logos stay neutral, impact owns color */
+.source { display: flex; flex-direction: column; }
+.source__post { position: relative; display: flex; gap: var(--space-4); }
+.source__post.has-next { padding-bottom: var(--space-6); }
+.source__post.has-next::before { content: ""; position: absolute; top: var(--space-7); bottom: calc(var(--space-2) * -1); left: calc(var(--size-icon-md) / 2); border-left: var(--border-width-thin) solid var(--color-border-default); }
+.source__node { width: var(--size-icon-md); flex-shrink: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-1); }
+.source__logo { width: var(--size-icon-md); height: var(--size-icon-md); fill: currentColor; color: var(--color-text-secondary); }
+.source__dot { width: var(--space-3); height: var(--space-3); margin-top: var(--space-3); border-radius: var(--radius-pill); border: var(--border-width-thin) solid var(--color-border-control); background: var(--color-surface-raised); }
+.source__content { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.source__by { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-0) var(--space-4); }
+.source__text { color: var(--color-text-primary); overflow-wrap: anywhere; }
+.source__text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.source__toggle, .source__original { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-icon-lg); font-size: var(--font-size-small); line-height: var(--line-height-small); text-decoration-color: transparent; }
+.source__original { font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+.source__original .icon { width: var(--space-4); height: var(--space-4); }
+.source__toggle[hidden] { display: none; }
 
 /* Meter: fill scales with transform, never width */
 .meter { flex: 1; height: var(--size-meter); border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden; }
@@ -1255,6 +1270,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 
 <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
 
+<script src="/yonder-ai/post-thread.js"></script>
 <script>
 // Going back to the homepage, the browser moves the hero image back into its card. Anywhere else, the page just loads.
 addEventListener('pageswap', (e) => {
@@ -1366,7 +1382,7 @@ const d2 = { impact: new Set(), flagged: false, collapsed: new Set(), starred: n
 function renderD2(focusKey) {
   const ids = Object.keys(NARRATIVES).filter((id) => (!d2.impact.size || d2.impact.has(NARRATIVES[id].impact)) && (!d2.flagged || NARRATIVES[id].flagged));
   const total = Object.keys(NARRATIVES).length, filtered = d2.impact.size || d2.flagged;
-  const card = (id) => { const n = NARRATIVES[id], c = d2.collapsed.has(id), s = d2.starred.has(id); return `<li><article class="narrative-card ${n.flagged ? 'is-flagged' : ''} ${c ? 'is-collapsed' : ''}" aria-labelledby="nt-${id}">
+  const card = (id) => { const n = NARRATIVES[id], c = d2.collapsed.has(id), s = d2.starred.has(id); return `<li><article class="narrative-card ${c ? 'is-collapsed' : ''}" aria-labelledby="nt-${id}">
       ${n.flagged ? `<span class="badge badge--ink flag-badge">${icon('flag')}Flagged</span>` : ''}
       <div class="narrative-card__header">
         <button class="narrative-card__title" id="nt-${id}" data-act="open" data-arg="${id}" data-key="title-${id}">${esc(n.title)}</button>
@@ -1375,7 +1391,7 @@ function renderD2(focusKey) {
           <button class="icon-btn icon-btn--sm" data-spot-id="collapse" data-act="collapse" data-arg="${id}" data-key="collapse-${id}" aria-expanded="${!c}" aria-label="${c ? 'Expand' : 'Collapse'} narrative" data-tooltip="${c ? 'Expand' : 'Collapse'}" data-tooltip-side="left">${icon(c ? 'chevron-down' : 'chevron-up', 'icon--sm')}</button>
         </div></div>
       <div class="narrative-card__meta">${impactBadge(n.impact)}<span class="badge badge--outline">${icon(TRAJECTORY[n.trajectory][1])}${TRAJECTORY[n.trajectory][0]}</span><span class="text-small">${n.factions.join(' · ')}</span></div>
-      <div class="narrative-card__body">${n.post ? `<blockquote class="narrative-card__quote">${esc(n.post)}</blockquote>` : ''}
+      <div class="narrative-card__body">${PostThread.html(id)}
         <div class="narrative-card__footer" data-spot-id="meter"><span class="text-caption inauth-label">Inauthenticity</span><span class="meter" role="img" aria-label="Inauthenticity ${pct(n.inauth)}"><span class="meter__fill" style="--meter-value:${n.inauth}"></span></span><span class="text-small inauth-value">${pct(n.inauth)}</span></div></div>
     </article></li>`; };
   put($('#d2'), `<div class="d-filters" data-spot-id="filters">
@@ -1386,6 +1402,7 @@ function renderD2(focusKey) {
       <div class="cluster"><span class="text-small" aria-live="polite">${filtered ? `Showing ${ids.length} of ${total}` : `${total} narratives`}</span>${filtered ? '<button class="link" data-act="clear" data-key="f-clear">Clear</button>' : ''}</div>
     </div>
     ${ids.length ? `<ul class="card-list">${ids.map(card).join('')}</ul>` : `<div class="empty-state"><h3 class="text-h2">No narratives match these filters</h3><p class="text-small">Remove a filter to see more of today’s digest.</p><button class="btn btn--secondary" data-act="clear" data-key="f-clear">Clear filters</button></div>`}`, focusKey);
+  PostThread.measure();
 }
 $('#d2').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;

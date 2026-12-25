@@ -495,7 +495,7 @@ svg { display: block; }
 /* Narrative card */
 .narrative-card { position: relative; background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6) var(--space-7); transition: box-shadow var(--duration-base) var(--easing-standard), transform var(--duration-base) var(--easing-standard), border-color var(--duration-base) var(--easing-standard); }
 .narrative-card:hover { box-shadow: var(--shadow-md); transform: var(--lift); border-color: var(--color-border-brand); }
-.narrative-card.is-flagged { border-left: var(--border-width-accent) solid var(--color-selected); }
+.flag-badge { position: absolute; top: calc(var(--space-4) * -1); left: var(--space-6); }
 .narrative-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); }
 .narrative-card__title { border: var(--space-0); background: none; padding: var(--space-0); text-align: left; cursor: pointer; font-size: var(--font-size-h2); line-height: var(--line-height-h2); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); border-radius: var(--radius-xs); transition: color var(--duration-fast) var(--easing-standard); }
 .narrative-card__title:hover { color: var(--color-text-link-hover); text-decoration: underline; text-underline-offset: var(--space-2); }
@@ -507,6 +507,22 @@ svg { display: block; }
 .narrative-card.is-collapsed .narrative-card__body { display: none; }
 .narrative-card__quote { padding-left: var(--space-5); border-left: var(--border-width-accent) solid var(--color-border-subtle); font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-body); }
 .narrative-card__footer { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-4); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+/* Thread inside a narrative card: source first, a thin line joins the replies. Logos stay neutral, impact owns color */
+.source { display: flex; flex-direction: column; }
+.source__post { position: relative; display: flex; gap: var(--space-4); }
+.source__post.has-next { padding-bottom: var(--space-6); }
+.source__post.has-next::before { content: ""; position: absolute; top: var(--space-7); bottom: calc(var(--space-2) * -1); left: calc(var(--size-icon-md) / 2); border-left: var(--border-width-thin) solid var(--color-border-default); }
+.source__node { width: var(--size-icon-md); flex-shrink: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-1); }
+.source__logo { width: var(--size-icon-md); height: var(--size-icon-md); fill: currentColor; color: var(--color-text-secondary); }
+.source__dot { width: var(--space-3); height: var(--space-3); margin-top: var(--space-3); border-radius: var(--radius-pill); border: var(--border-width-thin) solid var(--color-border-control); background: var(--color-surface-raised); }
+.source__content { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.source__by { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-0) var(--space-4); }
+.source__text { color: var(--color-text-primary); overflow-wrap: anywhere; }
+.source__text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.source__toggle, .source__original { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-icon-lg); font-size: var(--font-size-small); line-height: var(--line-height-small); text-decoration-color: transparent; }
+.source__original { font-size: var(--font-size-caption); line-height: var(--line-height-caption); white-space: nowrap; }
+.source__original .icon { width: var(--space-4); height: var(--space-4); }
+.source__toggle[hidden] { display: none; }
 
 /* Meter: fill scales with transform, never width */
 .meter { flex: 1; height: var(--size-meter); border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden; }

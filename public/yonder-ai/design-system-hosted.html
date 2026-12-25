@@ -543,27 +543,31 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
 
     <section class="section" id="cards">
       <h2 class="text-h1">Cards</h2>
-      <p class="text-body">The narrative card is the product’s core object: title, impact, trajectory, factions, a sample post and an inauthenticity meter. A flagged card gains an ink edge and a Flagged badge. Stat cards carry one metric each on faction profiles. List cards link to a record. Cards never nest.</p>
+      <p class="text-body">The narrative card is the product’s core object: title, impact, trajectory, factions, the main post with its key replies, and an inauthenticity meter. A flagged card gets a Flagged badge. Stat cards carry one metric each on faction profiles. List cards link to a record. Cards never nest.</p>
       <div class="section__sub"><h3 class="text-h2">Narrative card</h3>
         <div class="demo demo--app demo--top">
-          <article class="narrative-card is-flagged">
-            <div class="narrative-card__header"><button class="narrative-card__title">McDonalds, TigrayGenocide</button>
+          <article class="narrative-card">
+            <span class="badge badge--ink flag-badge"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Flagged</span>
+            <div class="narrative-card__header"><button class="narrative-card__title">McDonalds Using More than 4 Million Plastic Cups</button>
               <div class="narrative-card__actions"><button class="icon-btn icon-btn--sm" aria-label="Analyze narrative" data-tooltip="Analyze"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="icon-btn icon-btn--sm" aria-label="Star narrative" aria-pressed="true" data-tooltip="Starred"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"/></svg></button></div></div>
-            <div class="narrative-card__meta"><span class="badge badge--impact-high"><span class="level level--3" aria-hidden="true"><i></i><i></i><i></i></span>High impact</span><span class="badge badge--outline"><svg class="icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Falling</span><a class="link text-small" href="/case-study/yonder-ai/prototype#/factions/qanon" target="_blank" rel="noopener">QAnon</a></div>
-            <div class="narrative-card__body"><blockquote class="narrative-card__quote">We ask @McDonalds to take a stance against the #TigrayGenocide, as well as the massacres happening across the country.</blockquote>
-              <div class="narrative-card__footer"><span class="text-caption">Inauthenticity</span><span class="meter" role="img" aria-label="Inauthenticity 21%"><span class="meter__fill" style="--meter-value:0.21"></span></span><span class="text-small">21%</span></div></div>
+            <div class="narrative-card__meta"><span class="badge badge--impact-moderate"><span class="level level--2" aria-hidden="true"><i></i><i></i><i></i></span>Moderate impact</span><span class="badge badge--outline"><svg class="icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Rising</span><a class="link text-small" href="/case-study/yonder-ai/prototype#/factions/social-action" target="_blank" rel="noopener">Social Action</a></div>
+            <div class="narrative-card__body"><div id="thread-demo"></div>
+              <div class="narrative-card__footer"><span class="text-caption">Inauthenticity</span><span class="meter" role="img" aria-label="Inauthenticity 34%"><span class="meter__fill" style="--meter-value:0.34"></span></span><span class="text-small">34%</span></div></div>
           </article>
           <article class="narrative-card is-collapsed">
-            <div class="narrative-card__header"><button class="narrative-card__title">McDonalds Using More than 4 Million Plastic Cups</button>
+            <span class="badge badge--ink flag-badge"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Flagged</span>
+            <div class="narrative-card__header"><button class="narrative-card__title">McDonalds, TigrayGenocide</button>
               <div class="narrative-card__actions"><button class="icon-btn icon-btn--sm" aria-label="Expand narrative" aria-expanded="false" data-tooltip="Expand"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div></div>
-            <div class="narrative-card__meta"><span class="badge badge--impact-moderate"><span class="level level--2" aria-hidden="true"><i></i><i></i><i></i></span>Moderate impact</span><span class="badge badge--outline"><svg class="icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Rising</span></div>
+            <div class="narrative-card__meta"><span class="badge badge--impact-high"><span class="level level--3" aria-hidden="true"><i></i><i></i><i></i></span>High impact</span><span class="badge badge--outline"><svg class="icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Falling</span></div>
             <div class="narrative-card__body"></div>
           </article>
         </div>
         <table class="table"><thead><tr><th scope="col">Part</th><th scope="col">Rule</th></tr></thead><tbody>
           <tr><td>Title</td><td>A button that opens Narrative Analysis. Purple underline on hover.</td></tr>
           <tr><td>Meta row</td><td>Impact first, trajectory second, factions as links. Always in that order.</td></tr>
-          <tr><td>Quote</td><td>One representative post, set in body size with a neutral rule.</td></tr>
+          <tr><td>Thread</td><td>The main post and up to three key replies, joined by a thin line so it’s easy to follow without taking over the card.</td></tr>
+          <tr><td>Source</td><td>Platform logo, handle, date and time, and a link to the original post, so analysts can check it themselves. Logos stay gray so they don’t get mixed up with the impact colors.</td></tr>
+          <tr><td>Show more</td><td>Posts are cut to two lines. The button only shows up when there’s more to read.</td></tr>
           <tr><td>Footer</td><td>The inauthenticity meter, a quick way to check if a narrative is real.</td></tr>
           <tr><td>Collapsed</td><td>Keeps title, impact and trajectory. The body folds away.</td></tr>
         </tbody></table></div>
@@ -899,6 +903,7 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--space-7); overflow-x: 
 
 <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
 
+<script src="/yonder-ai/post-thread.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1085,6 +1090,10 @@ $('#mx-open').addEventListener('click', openModal);
 const links = $$('.docs__link[href^="#"]');
 const spy = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) links.forEach((l) => l.setAttribute('aria-current', l.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-10% 0px -80% 0px' });
 links.forEach((l) => { const s = document.querySelector(l.getAttribute('href')); if (s) spy.observe(s); });
+
+/* ---------- narrative card thread ---------- */
+$('#thread-demo').innerHTML = PostThread.html('cups');
+PostThread.measure();
 </script>
 </body>
 </html>

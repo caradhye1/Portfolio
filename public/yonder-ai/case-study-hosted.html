@@ -847,8 +847,8 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
 .why__hint { display: flex; align-items: center; gap: var(--space-3); }
 
 /* Demo 1: signals to questions */
-.compress { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-7); align-items: start; }
-.compress .table td:last-child { text-align: right; color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
+.compress { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-7); align-items: start; }
+.compress .table td:last-child { color: var(--color-text-primary); font-weight: var(--font-weight-medium); }
 .compress.has-pick .table tbody td { color: var(--color-text-tertiary); }
 .compress .table tbody tr.is-match td { background: var(--color-action-surface-hover); color: var(--color-text-primary); }
 .compress__side { display: flex; flex-direction: column; gap: var(--space-5); position: sticky; top: calc(var(--cs-site-header, var(--size-topbar)) + var(--space-5)); }
@@ -1079,7 +1079,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
         </ol>
       </div>
       <div class="demo">
-        <div class="demo__bar"><span class="text-overline">Daily Digest</span><span class="badge badge--outline">Live prototype</span></div>
+        <div class="demo__bar"><span class="text-overline">Daily Digest</span></div>
         <div class="demo__stage" id="d2"></div>
       </div>
     </div>
@@ -1095,7 +1095,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
     </div>
     <div class="chapter__stack">
       <div class="demo">
-        <div class="demo__bar"><span class="text-overline">Narrative Analysis</span><span class="badge badge--outline">Live prototype</span></div>
+        <div class="demo__bar"><span class="text-overline">Narrative Analysis</span></div>
         <div class="demo__stage demo__stage--plain" id="d3"></div>
       </div>
       <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to jump to the right tab.</p>
@@ -1183,7 +1183,7 @@ button.why__item:disabled * { color: var(--color-text-disabled); }
     </div>
     <div class="chapter__stack">
       <div class="demo">
-        <div class="demo__bar"><span class="text-overline">Curate a digest · edit a conversation</span><span class="badge badge--outline">Live prototype</span></div>
+        <div class="demo__bar"><span class="text-overline">Curate a digest · edit a conversation</span></div>
         <div class="demo__stage demo__stage--plain" id="d5"></div>
       </div>
       <p class="why__hint text-small"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>Hover over a note to see it in the demo. Click it to keep it highlighted.</p>
@@ -1362,9 +1362,6 @@ let d1 = null;
 function renderD1(focusKey) {
   const n = d1 ? SIGNALS.filter((s) => s[2].includes(d1)).length : 0;
   put($('#d1'), `<div class="compress ${d1 ? 'has-pick' : ''}">
-    <table class="table"><caption>What our models generated for “McDonalds, TigrayGenocide”</caption>
-      <thead><tr><th scope="col">Signal</th><th scope="col">Value</th></tr></thead>
-      <tbody>${SIGNALS.map(([l, v, q]) => `<tr class="${d1 && q.includes(d1) ? 'is-match' : ''}"><td>${l}</td><td>${v}</td></tr>`).join('')}</tbody></table>
     <div class="compress__side">
       <div class="cluster" role="group" aria-label="Question">${Object.entries(QUESTIONS).map(([k, [l]]) => `<button class="chip" data-q="${k}" data-key="q-${k}" aria-pressed="${d1 === k}">${l}</button>`).join('')}</div>
       <div class="card card--flat stack" aria-live="polite">
@@ -1373,7 +1370,11 @@ function renderD1(focusKey) {
           <div><a class="btn btn--tonal btn--sm" href="#analysis" data-open-tab="${d1}">See this view${icon('chevron-right', 'icon--sm')}</a></div>`
         : `<p class="text-overline">${SIGNALS.length} signals for one narrative</p><h3 class="text-h2">Pick a question</h3><p class="text-body">Each question uses a few of these signals. Pick one to see which ones.</p>`}
       </div>
-    </div></div>`, focusKey);
+    </div>
+    <table class="table"><caption>What our models generated for “McDonalds, TigrayGenocide”</caption>
+      <thead><tr><th scope="col">Signal</th><th scope="col">Value</th></tr></thead>
+      <tbody>${SIGNALS.map(([l, v, q]) => `<tr class="${d1 && q.includes(d1) ? 'is-match' : ''}"><td>${l}</td><td>${v}</td></tr>`).join('')}</tbody></table>
+  </div>`, focusKey);
 }
 $('#d1').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; d1 = d1 === b.dataset.q ? null : b.dataset.q; renderD1('q-' + b.dataset.q); });
 

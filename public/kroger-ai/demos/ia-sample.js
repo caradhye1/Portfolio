@@ -44,7 +44,7 @@ const IA_CHATS = [
 
 function iaWelcome(panel, onPrompt = (p) => panel.onSubmit(p)) {
   panel.welcome({
-    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use Kroger Stratum',
     hint: 'You can ask me things like',
     prompts: IA_PROMPTS.map(([q]) => q),
     onPrompt,

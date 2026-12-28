@@ -10,6 +10,7 @@
 <body>
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
+<script src="ia-sample.js"></script>
 <script>
 // Copy from the KPM AI file: Beta Badge (Option 1, Option 2, Design Draft), Unlimited Questions
 // Note (Idea 2; Demo 1 and Demo 3) and the AI Disclaimer tooltip (MVP, Disclaimer Ideation).
@@ -19,14 +20,6 @@ const badge = q.get('badge') === '2' ? '2' : '1';
 const note = q.get('note') === 'idea2' ? 'idea2' : 'shipped';
 const panel = new IAPanel(document.body, { badge: badge === '1' ? 'Beta' : '' });
 if (badge === '2') panel.panel.querySelector('.ia-title').insertAdjacentHTML('beforeend', '<span class="ia-beta-text">(BETA)</span>');
-
-function welcome() {
-  panel.welcome({
-    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
-    hint: 'You can ask me things like',
-    prompts: ['How were sales for the last [X] weeks for Y brand?', 'What is driving Y brand’s sales performance over the last [X] weeks?', 'How did Y brand perform vs the commodity in the last [X] weeks?'],
-  });
-}
 
 function shippedNote() {
   const n = iaEl('div', 'ia-access');
@@ -59,7 +52,7 @@ function idea2Note() {
 
 function render() {
   panel.form.querySelector('.ia-access, .ia-status-note')?.remove();
-  panel.clear(); welcome();
+  panel.clear(); iaWelcome(panel);
   panel.form.prepend(note === 'idea2' ? idea2Note() : shippedNote());
 }
 panel.onNew = render;

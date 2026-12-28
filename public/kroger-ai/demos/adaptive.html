@@ -10,11 +10,12 @@
 <body>
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
+<script src="ia-sample.js"></script>
 <script>
 // Copy from the KPM AI file: Adaptive Text Input ("Current State" and "Adaptive Input Demo") and
 // FAB Updates v2 (Closed, On Hover, Open). ?input=fixed shows the current state.
 const fixed = new URLSearchParams(location.search).get('input') === 'fixed';
-const EXAMPLE = 'Create a 12-month U.S. media plan for Coca-Cola with a $10k monthly budget. Target Gen Z, Millennials, and families. Include channel mix, budget allocation, seasonal timing, retail media, creative ideas, KPIs, and measurement for brand growth and sales.';
+const EXAMPLE = 'Create a 12-month U.S. media plan for Brightfield with a $10k monthly budget. Target Gen Z, Millennials, and families. Include channel mix, budget allocation, seasonal timing, retail media, creative ideas, KPIs, and measurement for brand growth and sales.';
 const panel = new IAPanel(document.body, { badge: 'Beta', adaptive: !fixed });
 
 async function typeExample() {
@@ -32,25 +33,22 @@ async function typeExample() {
 function render() {
   panel.stopTyping = true;
   panel.clear();
-  panel.welcome({
-    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
-    hint: 'You can ask me things like',
-    prompts: ['How were sales for the last [X] weeks for Y brand?', 'What is driving Y brand’s sales performance over the last [X] weeks?', 'How did Y brand perform vs the commodity in the last [X] weeks?'],
-    onPrompt: (p) => { panel.stopTyping = true; panel.textarea.value = p; panel.textarea.dispatchEvent(new Event('input')); panel.textarea.focus(); },
-  });
+  iaWelcome(panel, (p) => { panel.stopTyping = true; panel.textarea.value = p; panel.textarea.dispatchEvent(new Event('input')); panel.textarea.focus(); });
   panel.textarea.value = ''; panel.textarea.dispatchEvent(new Event('input'));
-  setTimeout(() => { panel.stopTyping = false; typeExample(); }, 600);
+  clearTimeout(panel.typing);
+  panel.typing = setTimeout(() => { panel.stopTyping = false; typeExample(); }, 600);
 }
 // Typing yourself takes over from the example
 panel.textarea.addEventListener('keydown', () => { panel.stopTyping = true; });
 panel.textarea.addEventListener('pointerdown', () => { panel.stopTyping = true; });
-// This demo is about the input, so a sent question ends at the loader, as the design does. New chat starts over.
+// A sent example gets the media plan's first question; anything else gets the shared sample replies
 panel.onSubmit = (q) => {
   panel.stopTyping = true;
+  if (q !== EXAMPLE) { IAPanel.prototype.onSubmit.call(panel, q); return; }
+  panel.closeHistory();
   panel.body.querySelector('.ia-welcome')?.remove();
   panel.user(q);
-  panel.loader();
-  panel.setBusy(true);
+  iaThink(panel, () => panel.out('<p>I’ll guide you through building your media plan step by step.</p><p>First, what is the main business goal you’re trying to achieve?</p>', { helpful: true }));
 };
 panel.onNew = render;
 render();

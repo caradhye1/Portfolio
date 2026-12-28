@@ -10,21 +10,11 @@
 <body>
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
+<script src="ia-sample.js"></script>
 <script>
 // Copy from the KPM AI file: Reply Feedback ("Feedback Ideas": Modal, Inline; "Popover"; "Preview")
 // and Copy Reply (action tooltips). ?variant=modal | inline | popover (shipped, the default).
 const variant = ['modal', 'inline'].includes(new URLSearchParams(location.search).get('variant')) ? new URLSearchParams(location.search).get('variant') : 'popover';
-const QUESTION = 'What are my underperforming ad groups?';
-const ANSWER = `
-  <p>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</p>
-  <p>Underperforming Ad Groups:</p>
-  <ul>
-    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
-    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
-    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
-  </ul>
-  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
-  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
 const FORMS = {
   inline: { title: 'Why wasn’t the reply useful?', other: 'Other (in your own words)' },
   popover: { title: 'Why wasn’t this response helpful?', other: 'Other (please specify)' },
@@ -32,7 +22,7 @@ const FORMS = {
 const REASONS = ['Accuracy', 'Clarity', 'Not relevant', 'Slow or buggy'];
 const CHIPS = ['Incorrect or incomplete', 'Not what I asked for', 'Slow or buggy', 'Other'];
 
-const panel = new IAPanel(document.body, { badge: 'Beta' });
+const panel = new IAPanel(document.body, { badge: 'Beta', replyActions: { actions: true } });
 let open = null;
 
 const behind = (on) => panel.panel.querySelectorAll(':scope > :not(.ia-backdrop)').forEach((e) => { e.inert = on; });
@@ -95,12 +85,7 @@ panel.onAction = (act, b, on) => {
   if (act === 'dislike' && on) open = variant === 'modal' ? modal(b) : radioCard(b.closest('.ia-msg-out'), b);
 };
 
-function render() { close(false); panel.clear(); panel.user(QUESTION); panel.out(ANSWER, { actions: true }); panel.body.scrollTop = 0; }
-panel.onSubmit = async (q) => {
-  panel.setBusy(true); panel.user(q);
-  const l = panel.loader(); await iaWait(1200); l.done();
-  panel.out(ANSWER, { actions: true }); panel.setBusy(false);
-};
+function render() { close(false); panel.clear(); panel.user(IA_AD_QUESTION); panel.out(iaAdAnswer(false, false), { actions: true }); panel.body.scrollTop = 0; }
 panel.onNew = render;
 render();
 </script>

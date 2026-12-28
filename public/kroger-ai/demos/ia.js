@@ -105,7 +105,13 @@ class IAPanel {
   fit() { if (!this.opts.adaptive) return; this.textarea.style.height = 'auto'; this.textarea.style.height = `${this.textarea.scrollHeight}px`; }
   scroll() { this.body.scrollTo({ top: this.body.scrollHeight, behavior: IA_REDUCE.matches ? 'auto' : 'smooth' }); }
   add(node) { this.body.append(node); this.scroll(); return node; }
-  clear() { this.body.innerHTML = ''; }
+  clear() {
+    this.turn = (this.turn ?? 0) + 1; // cancels a reply that is still on its way
+    this.stash = null;
+    this.panel.querySelector('[data-tool="history"]').setAttribute('aria-pressed', 'false');
+    this.body.innerHTML = '';
+    this.setBusy(false);
+  }
   setBusy(on) { this.busy = on; this.textarea.disabled = on; this.panel.querySelector('.ia-field').classList.toggle('is-disabled', on); }
   welcome({ greeting, hint, prompts = [], onPrompt }) {
     const w = iaEl('div', 'ia-welcome', `<p class="ia-greeting">${iaEsc(greeting)}</p>${hint ? `<p class="ia-hint">${iaEsc(hint)}</p>` : ''}`);

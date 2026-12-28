@@ -10,6 +10,7 @@
 <body>
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
+<script src="ia-sample.js"></script>
 <script>
 // Copy from the KPM AI file, Response Clarity: "Problem to solve" (Current State, Future State) and
 // "Selector Transformation". ?state=before renders the current state as a static comparison.
@@ -26,28 +27,39 @@ function before() {
   document.body.setAttribute('aria-label', 'Explored option, static comparison');
 }
 
+// After the goal, one more guided question, then the plan's summary, so the conversation has an end
+let goal = '', step = 'goal';
+const BRANDS = ['Brightfield', 'Brightfield Kids'];
+async function pickGoal(g) {
+  goal = g; step = 'brand';
+  await iaThink(panel, () => {
+    panel.out('<p>Got it. Next, which brand is this plan for?</p>');
+    panel.choices(BRANDS, pickBrand);
+  });
+}
+function pickBrand(brand) {
+  step = 'done';
+  iaThink(panel, () => panel.out(`<p><strong>Here’s what I have so far:</strong></p><ul><li><strong>Goal:</strong> ${iaEsc(goal)}</li><li><strong>Brand:</strong> ${iaEsc(brand)}</li></ul><p>This demo ends here. Select New chat, at the top, to try another goal.</p>`));
+}
 async function after() {
   panel.clear();
-  panel.setBusy(true);
+  step = 'goal';
   panel.user('help me create a media plan');
-  const l = panel.loader();
-  await iaWait(900);
-  l.done();
-  panel.steps('3 steps completed');
-  panel.out('<p>I’ll guide you through building your media plan step by step.</p><p>First, what is the main business goal you’re trying to achieve?</p>');
-  panel.choices(GOALS, async (goal) => {
-    if (goal === 'Something else') {
-      panel.setBusy(false);
-      panel.textarea.focus();
-      return;
-    }
-    await iaWait(400);
-    panel.loader('Analyzing...');
-  });
-  panel.setBusy(false);
+  await iaThink(panel, () => {
+    panel.steps('3 steps completed');
+    panel.out('<p>I’ll guide you through building your media plan step by step.</p><p>First, what is the main business goal you’re trying to achieve?</p>');
+    panel.choices(GOALS, (g) => { if (g === 'Something else') panel.textarea.focus({ preventScroll: true }); else pickGoal(g); });
+  }, 900);
 }
 
-panel.onSubmit = (text) => { panel.user(text); panel.setBusy(true); panel.loader('Analyzing...'); };
+// A typed answer counts as the answer to the open question
+panel.onSubmit = (text) => {
+  panel.closeHistory();
+  if (step === 'done') { IAPanel.prototype.onSubmit.call(panel, text); return; }
+  panel.body.querySelectorAll('.ia-choices:not(.is-picked)').forEach((c) => c.remove());
+  panel.user(text);
+  if (step === 'goal') pickGoal(text); else pickBrand(text);
+};
 panel.onNew = () => (state === 'before' ? before() : after());
 state === 'before' ? before() : after();
 </script>

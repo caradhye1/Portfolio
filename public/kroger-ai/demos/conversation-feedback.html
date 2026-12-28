@@ -10,21 +10,11 @@
 <body>
 <script src="ia-icons.js"></script>
 <script src="ia.js"></script>
+<script src="ia-sample.js"></script>
 <script>
 // Copy from the KPM AI file, Conversation Feedback: "v0.1 - Old" (the three-step survey) and "Design"
 // (Session Rating). ?view=survey shows v0.1; the default is the shipped session rating.
 const view = new URLSearchParams(location.search).get('view') === 'survey' ? 'survey' : 'session';
-const QUESTION = 'What are my underperforming ad groups?';
-const ANSWER = `
-  <p><strong>There are several ad groups that are currently underperforming based on their delivery, engagement metrics, and pacing relative to plan.</strong></p>
-  <p>Underperforming Ad Groups:</p>
-  <ul>
-    <li><strong>Ad Group A:</strong> Below expected CTR and limited impression volume</li>
-    <li><strong>Ad Group B:</strong> Under target conversion rate; low post-click activity</li>
-    <li><strong>Ad Group C:</strong> Reduced auction win rate resulting in minimal delivery</li>
-  </ul>
-  <p>These ad groups are not meeting the performance benchmarks defined for their respective objectives and may require adjustments to targeting, creative assets, bid strategy, or budget allocation.</p>
-  <p>Indicate which ad group(s) you want to review further, and I can provide diagnostic details or recommend optimization actions.</p>`;
 
 const panel = new IAPanel(document.body, { badge: 'Beta' });
 
@@ -109,15 +99,10 @@ function render() {
   panel.panel.querySelector('.ia-survey')?.remove();
   panel.panel.querySelectorAll('[inert]').forEach((e) => { e.inert = false; });
   panel.form.querySelector('.ia-rating')?.remove();
-  panel.clear(); panel.user(QUESTION); panel.out(ANSWER, { helpful: true }); panel.body.scrollTop = 0;
+  panel.clear(); panel.user(IA_AD_QUESTION); panel.out(iaAdAnswer(), { helpful: true }); panel.body.scrollTop = 0;
   view === 'survey' ? survey() : sessionRating();
 }
 panel.onNew = render;
-panel.onSubmit = async (q) => {
-  panel.setBusy(true); panel.user(q);
-  const l = panel.loader(); await iaWait(1200); l.done();
-  panel.out(ANSWER, { helpful: true }); panel.setBusy(false);
-};
 render();
 </script>
 </body>

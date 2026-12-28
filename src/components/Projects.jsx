@@ -27,7 +27,7 @@ const FALLBACK_PROJECTS = [
     title: 'Kroger AI Insights',
     subtitle: 'First to Market AI Insights for CPGs',
     image: '/uploads/kroger-ai-insights-card.png',
-    wip: true,
+    wip: false,
     slug: 'kroger-ai',
   },
   {

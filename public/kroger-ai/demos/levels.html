@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Assistant: what it can answer at each level</title>
+<!-- System: Meridian (84.51° theme), scoped to public/kroger-ai/demos/**. -->
+<link rel="stylesheet" href="ia.css">
+</head>
+<body>
+<script src="ia-icons.js"></script>
+<script src="ia.js"></script>
+<script src="ia-sample.js"></script>
+<script>
+// What the assistant can answer at each level of the strategy. The case study's ladder calls showLevel(0 | 1 | 2):
+// each level keeps the questions before it and adds one more.
+// Every number is sample data, and agrees with the starter questions in ia-sample.js.
+const LEVELS = [
+  ['How are my sales trending this quarter?', `<p>${IA_BRAND} sales are up 6.0% from last quarter.</p>
+    <div class="ia-table-wrap"><table class="ia-table"><thead><tr><th scope="col">KPI</th><th scope="col">This quarter</th><th scope="col">Change</th></tr></thead>
+    <tbody><tr><td>Sales</td><td>$4.2M</td><td>+6.0%</td></tr><tr><td>Units</td><td>1.2M</td><td>+4.0%</td></tr><tr><td>Households</td><td>310K</td><td>+5.0%</td></tr></tbody></table></div>`],
+  ['Why are my sales up?', `<p>Most of the growth came from new households.</p>
+    <ul><li><strong>Households:</strong> up 5.0%</li><li><strong>Average price:</strong> up 1.9%, to $3.50</li><li><strong>Units per household:</strong> down 1.0%, to 3.9</li></ul>`],
+  ['What’s influencing that growth?', `<p>${IA_BRAND} is in more stores than last quarter, and that brought in the new households.</p>
+    <ul><li><strong>Distribution:</strong> 92% of stores, up from 88%</li><li><strong>Velocity:</strong> 37 units per store per week, down 0.5%</li><li><strong>Contribution:</strong> snack bars added 70% of the sales growth</li></ul>`],
+];
+const panel = new IAPanel(document.body, { badge: 'Beta' });
+let level = 0;
+function showLevel(i) {
+  level = i;
+  panel.clear();
+  LEVELS.slice(0, i + 1).forEach(([question, html]) => { panel.user(question); panel.out(html, { helpful: true }); });
+  const asked = panel.body.querySelectorAll('.ia-msg-user')[i];
+  panel.body.scrollTo({ top: i ? asked.offsetTop - panel.body.offsetTop - parseFloat(getComputedStyle(panel.body).paddingTop) : 0, behavior: 'instant' });
+}
+const render = () => showLevel(level);
+panel.onNew = render;
+render();
+</script>
+</body>
+</html>

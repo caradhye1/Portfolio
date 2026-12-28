@@ -1,13 +1,13 @@
-// Sample content shared by the Insights Assistant demos: a made-up brand (Brightfield), its numbers, and the replies
+// Sample content shared by the Insights Assistant demos: Coca-Cola as the client, with made-up numbers, and the replies
 // behind the starter questions, typed questions and past chats, so every control in a demo leads somewhere.
 // The numbers agree with each other: sales = units x price, units = households x units per household,
 // and units also = distribution x velocity.
-const IA_BRAND = 'Brightfield';
+const IA_BRAND = 'Coca-Cola';
 const IA_AD_QUESTION = 'What are my underperforming ad groups?';
 const IA_AD_GROUPS = [
-  { name: 'Brightfield Spring Launch', type: 'TOA', brand: 'Brightfield', start: '01/05/2026', end: '03/29/2026', status: 'Low impressions', why: 'Below expected CTR and limited impression volume' },
-  { name: 'Brightfield Snack Bars', type: 'TOA', brand: 'Brightfield', start: '01/12/2026', end: '04/05/2026', status: 'Low conversions', why: 'Under target conversion rate; low post-click activity' },
-  { name: 'Brightfield Kids Search', type: 'PLA', brand: 'Brightfield Kids', start: '02/02/2026', end: '04/26/2026', status: 'Low delivery', why: 'Reduced auction win rate resulting in minimal delivery' },
+  { name: 'Coca-Cola Spring Launch', type: 'TOA', brand: 'Coca-Cola', start: '01/05/2026', end: '03/29/2026', status: 'Low impressions', why: 'Below expected CTR and limited impression volume' },
+  { name: 'Coca-Cola Mini Cans', type: 'TOA', brand: 'Coca-Cola', start: '01/12/2026', end: '04/05/2026', status: 'Low conversions', why: 'Under target conversion rate; low post-click activity' },
+  { name: 'Sprite Search', type: 'PLA', brand: 'Sprite', start: '02/02/2026', end: '04/26/2026', status: 'Low delivery', why: 'Reduced auction win rate resulting in minimal delivery' },
 ];
 const iaStatus = (s) => `<span class="ia-status">${s}</span>`;
 const IA_AD_TABLE = `
@@ -44,7 +44,7 @@ const IA_CHATS = [
 
 function iaWelcome(panel, onPrompt = (p) => panel.onSubmit(p)) {
   panel.welcome({
-    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use Kroger Stratum',
+    greeting: 'I’m here to help you answer questions about your KPIs, business performance, and how to use 84.51° Stratum',
     hint: 'You can ask me things like',
     prompts: IA_PROMPTS.map(([q]) => q),
     onPrompt,

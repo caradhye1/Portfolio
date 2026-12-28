@@ -29,7 +29,7 @@ function before() {
 
 // After the goal, one more guided question, then the plan's summary, so the conversation has an end
 let goal = '', step = 'goal';
-const BRANDS = ['Brightfield', 'Brightfield Kids'];
+const BRANDS = ['Coca-Cola', 'Sprite'];
 async function pickGoal(g) {
   goal = g; step = 'brand';
   await iaThink(panel, () => {
